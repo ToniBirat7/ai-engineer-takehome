@@ -3,5 +3,6 @@
 openai>=1.40.0
 anthropic>=0.40.0
 
-# Nothing else is required to run baseline.py. Add whatever your solution needs
-# (retrieval, embeddings, test runner, etc.) and pin it here.
+# Nothing else is required to run baseline.py. The engine and the eval harness
+# use only the standard library on top of these; retrieval is local.
+pytest>=8.0
