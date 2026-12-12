@@ -29,6 +29,7 @@ def comparison(metrics: dict) -> str:
         lines.append(f"| {name} | " + " | ".join(fn(m[s]) for s in systems) + " |")
 
     row("models", lambda x: ", ".join(x["cost"]["models"]) or "none")
+    row("failed messages", lambda x: str(len(x["errors"])))
     row("provider calls per message", lambda x: f"{x['cost']['provider_calls_per_message']:.2f}")
     row("tokens per message", lambda x: f"{x['cost']['tokens_per_message']:.0f}")
     row("cost per message", lambda x: _usd(x["cost"]["cost_usd_per_message"]))

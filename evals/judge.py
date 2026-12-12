@@ -109,7 +109,8 @@ class Judge:
         key = hashlib.sha256(f"{JUDGE_VERSION}|{self.llm.model}|{prompt}".encode()).hexdigest()
         if key in self.cache:
             return self.cache[key]
-        text, call = self.llm.complete("judge", SYSTEM, prompt, max_tokens=2000, schema=SCHEMA)
+        # Room for the model's thinking as well as the JSON.
+        text, call = self.llm.complete("judge", SYSTEM, prompt, max_tokens=8000, schema=SCHEMA, effort="medium")
         self.calls.append(call)
         verdict = json.loads(text)
         if self.llm.model != "mock":

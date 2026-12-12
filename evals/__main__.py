@@ -1,6 +1,6 @@
 """Eval harness. One command runs everything:
 
-    python -m evals all              # audit, retrieval, judge check, run + score both systems, compare
+    python -m evals all              # audit, retrieval, judge check, run + score every system, compare
     python -m evals all --mock       # the same pipeline offline, no key, no cost
 
 Or one step at a time:
@@ -119,7 +119,7 @@ def main() -> None:
     if args.command == "score":
         cmd_score(args.system, args.mock)
     if args.command == "all":
-        for system in ("baseline", "engine"):
+        for system in SYSTEMS:
             cmd_run(system, args.mock, args.limit)
             cmd_score(system, args.mock)
     if args.command in ("compare", "all"):

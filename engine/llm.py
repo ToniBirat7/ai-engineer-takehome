@@ -117,6 +117,7 @@ class LLM:
         user: str,
         max_tokens: int,
         schema: dict | None = None,
+        effort: str | None = None,
     ) -> tuple[str, Call]:
         """Run one completion. With a schema, the text returned is JSON that matches it."""
         call = Call(step=step, model=self.model)
@@ -128,7 +129,7 @@ class LLM:
         elif self.provider == "openai":
             text = self._openai(system, user, max_tokens, schema, call)
         else:
-            text = self._anthropic(system, user, max_tokens, schema, call)
+            text = self._anthropic(system, user, max_tokens, schema, effort, call)
         call.latency_s = round(time.perf_counter() - t0, 3)
         call.cost_usd = cost_of(call)
         return text, call
@@ -154,10 +155,15 @@ class LLM:
         call.output_tokens = usage.completion_tokens
         return (resp.choices[0].message.content or "").strip()
 
-    def _anthropic(self, system, user, max_tokens, schema, call) -> str:
+    def _anthropic(self, system, user, max_tokens, schema, effort, call) -> str:
         kwargs = {}
+        output_config = {}
         if schema:
-            kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+            output_config["format"] = {"type": "json_schema", "schema": schema}
+        if effort:
+            output_config["effort"] = effort
+        if output_config:
+            kwargs["output_config"] = output_config
         if self.model.startswith("claude-haiku"):
             # A short support reply gains nothing from thinking, which only adds latency.
             kwargs["thinking"] = {"type": "disabled"}

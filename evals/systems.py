@@ -23,7 +23,11 @@ def run_system(name: str, items: list[dict], mock: bool = False) -> list[dict]:
     engine = Engine(tenant, LLM.for_role("engine", mock), full_kb=(name == "engine-fullkb"))
     rows = []
     for item in items:
-        res = engine.handle(item["message"], item["history"])
+        try:
+            res = engine.handle(item["message"], item["history"])
+        except Exception as exc:  # one failed message must not lose the rest of the run
+            rows.append(_error_row(item, exc))
+            continue
         context = [{"source": d, "text": tenant.doc(d).text} for d in res.context_doc_ids]
         rows.append({
             "id": item["id"],
@@ -121,7 +125,11 @@ def _run_baseline(items: list[dict], mock: bool) -> list[dict]:
             captured.clear()
             conversation = baseline.Conversation(history=list(item.get("history") or []))
             t0 = time.perf_counter()
-            out = baseline.handle_message(provider, kb, conversation, item["message"])
+            try:
+                out = baseline.handle_message(provider, kb, conversation, item["message"])
+            except Exception as exc:
+                rows.append(_error_row(item, exc, provider.calls))
+                continue
             latency = round(time.perf_counter() - t0, 3)
             rows.append({
                 "id": item["id"],
@@ -142,6 +150,15 @@ def _run_baseline(items: list[dict], mock: bool) -> list[dict]:
     finally:
         baseline.retrieve = original_retrieve
     return rows
+
+
+def _error_row(item: dict, exc: Exception, calls: list[Call] | None = None) -> dict:
+    print(f"  {item['id']} failed: {type(exc).__name__}: {exc}", flush=True)
+    return {
+        "id": item["id"], "reply": "", "lead_fields": {}, "route": "error", "reply_language": None,
+        "retrieved": [], "context": [], "calls": [c.as_dict() for c in calls or []],
+        "step_latency_s": {}, "latency_s": 0.0, "error": f"{type(exc).__name__}: {exc}",
+    }
 
 
 def _progress(name: str, row: dict, i: int, n: int) -> None:

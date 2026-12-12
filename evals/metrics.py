@@ -105,6 +105,7 @@ def compute(rows: list[dict], items: dict, verdicts: dict | None) -> dict:
     latencies = [row["latency_s"] for row in rows]
     m: dict = {
         "messages": n,
+        "errors": sorted(row["id"] for row in rows if row.get("error")),
         "leads": lead_metrics(rows, items),
         "latency_s": {"mean": round(sum(latencies) / n, 3), "p95": round(percentile(latencies, 0.95), 3)},
         "cost": cost_metrics(rows),
