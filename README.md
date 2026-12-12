@@ -1,3 +1,23 @@
+# AI Engineer take-home: submission
+
+Read [NOTES.md](NOTES.md) first. The committed eval output is in [results/](results/).
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env              # add OPENAI_API_KEY or ANTHROPIC_API_KEY
+python -m evals all               # audit, retrieval, judge check, baseline + engine, comparison
+python -m evals all --mock        # the same pipeline offline, no key
+pytest                            # rule-based parts, no key
+```
+
+`engine/` is the reply engine (`Engine(load_tenant(), LLM.for_role("engine")).handle(message, history)`).
+`evals/` is the harness. Models can be overridden with `ENGINE_MODEL` and `JUDGE_MODEL`.
+
+The original task README follows.
+
+---
+
 # AI Engineer — take-home exercise
 
 A multilingual customer-support bot has to answer questions from a small knowledge base and
