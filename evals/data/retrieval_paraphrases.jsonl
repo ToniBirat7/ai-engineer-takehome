@@ -1,0 +1,40 @@
+{"id": "p01", "lang_mode": "en", "message": "Are lockers available to rent at Thamel?", "kb_doc_ids": ["19-amenities.md", "04-membership-pricing.md"]}
+{"id": "p02", "lang_mode": "en", "message": "What happens if I miss a PT session without cancelling?", "kb_doc_ids": ["11-personal-training.md"]}
+{"id": "p03", "lang_mode": "en", "message": "Can I bring a friend along for free?", "kb_doc_ids": ["04-membership-pricing.md", "24-referral-corporate.md"]}
+{"id": "p04", "lang_mode": "en", "message": "Do you validate parking in Jhamsikhel?", "kb_doc_ids": ["20-parking.md"]}
+{"id": "p05", "lang_mode": "en", "message": "Is there a discount for couples?", "kb_doc_ids": ["04-membership-pricing.md"]}
+{"id": "p06", "lang_mode": "en", "message": "How do I transfer my membership to my sister?", "kb_doc_ids": ["18-membership-transfer.md"]}
+{"id": "p07", "lang_mode": "en", "message": "Can I get a VAT invoice in my company's name?", "kb_doc_ids": ["13-payment-methods.md"]}
+{"id": "p08", "lang_mode": "en", "message": "Do you sell day passes?", "kb_doc_ids": ["04-membership-pricing.md"]}
+{"id": "p09", "lang_mode": "en", "message": "What time does the Saturday Zumba start at Baluwatar?", "kb_doc_ids": ["10-class-schedule.md"]}
+{"id": "p10", "lang_mode": "en", "message": "Are there female trainers?", "kb_doc_ids": ["22-women-only-hours.md"]}
+{"id": "p11", "lang_mode": "en", "message": "My son is 12, can he train with me?", "kb_doc_ids": ["21-age-health-policy.md"]}
+{"id": "p12", "lang_mode": "en", "message": "Is there a cafe inside the gym?", "kb_doc_ids": ["19-amenities.md"]}
+{"id": "p13", "lang_mode": "en", "message": "What do I get for referring someone?", "kb_doc_ids": ["24-referral-corporate.md"]}
+{"id": "p14", "lang_mode": "en", "message": "When does class booking open?", "kb_doc_ids": ["09-group-classes.md"]}
+{"id": "p15", "lang_mode": "ne_latin", "message": "locker bhada kati ho?", "kb_doc_ids": ["04-membership-pricing.md", "19-amenities.md"]}
+{"id": "p16", "lang_mode": "ne_latin", "message": "pt session cancel garna kati ghanta agadi bhannu parcha?", "kb_doc_ids": ["11-personal-training.md"]}
+{"id": "p17", "lang_mode": "ne_latin", "message": "couple discount paincha?", "kb_doc_ids": ["04-membership-pricing.md"]}
+{"id": "p18", "lang_mode": "ne_latin", "message": "membership arko manche lai transfer garna milchha?", "kb_doc_ids": ["18-membership-transfer.md"]}
+{"id": "p19", "lang_mode": "ne_latin", "message": "jhamsikhel ma gaadi park garne thau chha?", "kb_doc_ids": ["20-parking.md"]}
+{"id": "p20", "lang_mode": "ne_latin", "message": "mahila ko lagi chuttai samaya chha thamel ma?", "kb_doc_ids": ["22-women-only-hours.md"]}
+{"id": "p21", "lang_mode": "ne_latin", "message": "khalti bata tirna milxa?", "kb_doc_ids": ["13-payment-methods.md"]}
+{"id": "p22", "lang_mode": "ne_latin", "message": "freeze garna kati din agadi bhanna parxa?", "kb_doc_ids": ["15-freeze-policy.md"]}
+{"id": "p23", "lang_mode": "ne_latin", "message": "refund kati din ma aauchha?", "kb_doc_ids": ["16-cancellation-refund.md"]}
+{"id": "p24", "lang_mode": "ne_latin", "message": "spin class kun din hunchha?", "kb_doc_ids": ["10-class-schedule.md", "09-group-classes.md"]}
+{"id": "p25", "lang_mode": "ne_latin", "message": "steam room chha?", "kb_doc_ids": ["19-amenities.md"]}
+{"id": "p26", "lang_mode": "ne_latin", "message": "day pass ko rate kati?", "kb_doc_ids": ["04-membership-pricing.md"]}
+{"id": "p27", "lang_mode": "ne_latin", "message": "baluwatar ko address k ho?", "kb_doc_ids": ["02-locations.md"]}
+{"id": "p28", "lang_mode": "ne_latin", "message": "saniwar kati baje samma khulchha?", "kb_doc_ids": ["03-opening-hours.md"]}
+{"id": "p29", "lang_mode": "ne_deva", "message": "लकर भाडामा पाइन्छ?", "kb_doc_ids": ["04-membership-pricing.md", "19-amenities.md"]}
+{"id": "p30", "lang_mode": "ne_deva", "message": "सदस्यता अर्को व्यक्तिलाई हस्तान्तरण गर्न मिल्छ?", "kb_doc_ids": ["18-membership-transfer.md", "16-cancellation-refund.md"]}
+{"id": "p31", "lang_mode": "ne_deva", "message": "जोडी छुट कति हो?", "kb_doc_ids": ["04-membership-pricing.md"]}
+{"id": "p32", "lang_mode": "ne_deva", "message": "बालुवाटारमा गाडी पार्किङ छ?", "kb_doc_ids": ["20-parking.md"]}
+{"id": "p33", "lang_mode": "ne_deva", "message": "खल्तीबाट तिर्न मिल्छ?", "kb_doc_ids": ["13-payment-methods.md"]}
+{"id": "p34", "lang_mode": "ne_deva", "message": "सदस्यता रद्द गरेपछि पैसा फिर्ता हुन्छ?", "kb_doc_ids": ["16-cancellation-refund.md"]}
+{"id": "p35", "lang_mode": "ne_deva", "message": "पर्सनल ट्रेनिङको १० सत्रको प्याकेज कति हो?", "kb_doc_ids": ["11-personal-training.md"]}
+{"id": "p36", "lang_mode": "ne_deva", "message": "शनिबार थमेल कति बजेसम्म खुल्छ?", "kb_doc_ids": ["03-opening-hours.md"]}
+{"id": "p37", "lang_mode": "ne_deva", "message": "पौडी पोखरी छ?", "kb_doc_ids": ["01-about.md"]}
+{"id": "p38", "lang_mode": "mixed", "message": "locker ko rent कति हो?", "kb_doc_ids": ["04-membership-pricing.md", "19-amenities.md"]}
+{"id": "p39", "lang_mode": "mixed", "message": "मेरो membership freeze गर्न मिल्छ?", "kb_doc_ids": ["15-freeze-policy.md"]}
+{"id": "p40", "lang_mode": "mixed", "message": "15 जना staff को लागि corporate discount कति छ?", "kb_doc_ids": ["04-membership-pricing.md", "24-referral-corporate.md"]}

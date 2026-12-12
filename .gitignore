@@ -7,3 +7,6 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 *.egg-info/
+
+# Offline runs of the harness (python -m evals all --mock)
+results/mock/
