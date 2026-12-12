@@ -1,0 +1,32 @@
+[
+  {
+    "id": "c041",
+    "field": "reference_answer",
+    "value": "Monthly: Basic NPR 3,500, Plus NPR 5,200, Premium NPR 8,500. Registration fee NPR 1,000 one time, waived on 12-month plans.",
+    "why": "The reference gives Plus as NPR 4,500. Both price documents (04, 05) and the reference for c001 say NPR 5,200. Found by checking every number in every reference against the documents it cites (python -m evals audit): 4,500 is not written there. It happens to equal Basic plus the registration fee, which is why a check that allows arithmetic missed it."
+  },
+  {
+    "id": "c030",
+    "field": "kb_answerable",
+    "value": false,
+    "why": "Days left on membership PF-20481 is account data. The item cites no document, and the reference answer (42 days) appears nowhere in the knowledge base, so a bot that matched it would be inventing a number. Found by the audit: kb_answerable is true but kb_doc_ids is empty, and 42 is unsupported."
+  },
+  {
+    "id": "c030",
+    "field": "reference_answer",
+    "value": "",
+    "why": "See above. The correct behaviour is to say this cannot be checked in chat and route to support."
+  },
+  {
+    "id": "c009",
+    "field": "expected_lead_fields.phone",
+    "value": null,
+    "why": "7781920334 is introduced as an order id and starts with 77, which business_profile.json does not allow for a mobile (97 or 98). The label rewards capturing a reference number as a phone lead. Found by validating every phone label against the tenant rule."
+  },
+  {
+    "id": "c059",
+    "field": "reference_answer",
+    "value": "Dashain ko pahilo din sabai branch banda huncha. Dashain ka aru sarkari bida ma branch haru Sunday ko samaya anusar chalchhan: Thamel 7:00 dekhi 19:00, Jhamsikhel 8:00 dekhi 18:00, ra Baluwatar banda.",
+    "why": "The reference says all branches close for all five days of Dashain. 03-opening-hours.md says they close on the first day of Dashain only and run Sunday hours on other public holidays. Found by reading the reference against the document it cites."
+  }
+]
