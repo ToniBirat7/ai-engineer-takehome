@@ -9,6 +9,7 @@ Or one step at a time:
     python -m evals retrieval        # retrieval recall, no model needed
     python -m evals judge-check      # how far the judge can be trusted
     python -m evals run engine       # run a system (baseline, engine, engine-fullkb)
+    python -m evals run engine --retry-errors   # rerun only messages a provider error failed
     python -m evals score engine     # judge + metrics for a saved run
     python -m evals compare          # results/comparison.md from saved metrics
 """
@@ -43,10 +44,16 @@ def _dir(system: str, mock: bool) -> Path:
     return RESULTS / ("mock" if mock else "") / system
 
 
-def cmd_run(system: str, mock: bool, limit: int) -> None:
+def cmd_run(system: str, mock: bool, limit: int, retry_errors: bool = False) -> None:
     items = load_items()[: limit or None]
-    rows = run_system(system, items, mock)
     out = _dir(system, mock) / "outputs.jsonl"
+    if retry_errors:
+        saved = {r["id"]: r for r in map(json.loads, out.read_text(encoding="utf-8").splitlines())}
+        redo = [i for i in items if i["id"] not in saved or saved[i["id"]].get("error")]
+        saved.update((r["id"], r) for r in run_system(system, redo, mock))
+        rows = [saved[i["id"]] for i in items]
+    else:
+        rows = run_system(system, items, mock)
     _write(out, "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
 
@@ -104,6 +111,7 @@ def main() -> None:
     ap.add_argument("system", nargs="?", choices=SYSTEMS)
     ap.add_argument("--mock", action="store_true", help="no provider calls; fake replies and judge")
     ap.add_argument("--limit", type=int, default=0, help="only the first N messages (run)")
+    ap.add_argument("--retry-errors", action="store_true", help="run only the messages whose saved row is an error, keep the rest (run)")
     args = ap.parse_args()
 
     if args.command in ("run", "score") and not args.system:
@@ -117,7 +125,7 @@ def main() -> None:
     if args.command in ("judge-check", "all"):
         cmd_judge_check(args.mock)
     if args.command == "run":
-        cmd_run(args.system, args.mock, args.limit)
+        cmd_run(args.system, args.mock, args.limit, args.retry_errors)
     if args.command == "score":
         cmd_score(args.system, args.mock)
     if args.command == "all":

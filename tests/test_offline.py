@@ -169,3 +169,19 @@ def test_gemini_pool_waits_on_an_overloaded_model_instead_of_resting_the_key(mon
     pool._clients = [Flaky()]
     assert pool.generate(model="m", contents="x") == "ok"
     assert len(waits) == 1 and pool._rest_until == [0.0]
+
+
+def test_retry_errors_reruns_only_failed_messages(monkeypatch, tmp_path):
+    import evals.__main__ as cli
+
+    monkeypatch.setattr(cli, "RESULTS", tmp_path)
+    ids = [i["id"] for i in ITEMS[:3]]
+    saved = [{"id": ids[0], "reply": "kept"}, {"id": ids[1], "reply": "", "error": "ClientError: 429"}, {"id": ids[2], "reply": "kept"}]
+    out = tmp_path / "mock" / "engine" / "outputs.jsonl"
+    out.parent.mkdir(parents=True)
+    out.write_text("".join(json.dumps(r) + "\n" for r in saved), encoding="utf-8")
+    cli.cmd_run("engine", mock=True, limit=3, retry_errors=True)
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert [r["id"] for r in rows] == ids
+    assert rows[0]["reply"] == rows[2]["reply"] == "kept"
+    assert "error" not in rows[1] and rows[1]["reply"]
