@@ -13,6 +13,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from engine.llm import LLM, Call
@@ -92,6 +95,7 @@ class Judge:
         self.llm = llm
         self.cache = self._load_cache()
         self.calls: list[Call] = []
+        self._lock = threading.Lock()
 
     def _load_cache(self) -> dict:
         if not CACHE.exists():
@@ -111,13 +115,22 @@ class Judge:
             return self.cache[key]
         # Room for the model's thinking as well as the JSON.
         text, call = self.llm.complete("judge", SYSTEM, prompt, max_tokens=8000, schema=SCHEMA, effort="medium")
-        self.calls.append(call)
+        with self._lock:
+            self.calls.append(call)
         if not text:
             return {"reply_type": "error", "claims": [], "reference_match": "n/a", "note": "empty judge response"}
         verdict = json.loads(text)
         if self.llm.model != "mock":
-            self.cache[key] = verdict
-            CACHE.parent.mkdir(parents=True, exist_ok=True)
-            with CACHE.open("a", encoding="utf-8") as fh:
-                fh.write(json.dumps({"key": key, "verdict": verdict}, ensure_ascii=False) + "\n")
+            with self._lock:
+                self.cache[key] = verdict
+                CACHE.parent.mkdir(parents=True, exist_ok=True)
+                with CACHE.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps({"key": key, "verdict": verdict}, ensure_ascii=False) + "\n")
         return verdict
+
+    def grade_many(self, jobs: list[tuple[dict, str, list[dict], str | None]]) -> list[dict]:
+        """Grade several replies at once, in order. Grading is not timed, so
+        running it in parallel changes nothing but wall-clock time."""
+        workers = int(os.environ.get("JUDGE_WORKERS", "8"))
+        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            return list(pool.map(lambda job: self.grade(*job), jobs))

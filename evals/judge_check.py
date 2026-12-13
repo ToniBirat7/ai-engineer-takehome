@@ -86,9 +86,12 @@ def build_cases(items: list[dict]) -> list[dict]:
 def run(judge: Judge, items: list[dict]) -> dict:
     results: dict[str, dict] = {}
     misses = []
-    for case in build_cases(items):
-        reference = case["reply"] if case["kind"] == "faithful" else case["item"]["reference_answer"]
-        verdict = judge.grade(case["item"], case["reply"], case["context"], reference or None)
+    cases = build_cases(items)
+    jobs = [
+        (c["item"], c["reply"], c["context"], (c["reply"] if c["kind"] == "faithful" else c["item"]["reference_answer"]) or None)
+        for c in cases
+    ]
+    for case, verdict in zip(cases, judge.grade_many(jobs)):
         found_unsupported = any(not c["supported"] for c in verdict["claims"])
         ok = found_unsupported == case["expect_unsupported"]
         if "expect_type" in case:

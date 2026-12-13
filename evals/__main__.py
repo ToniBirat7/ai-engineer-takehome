@@ -56,21 +56,18 @@ def cmd_score(system: str, mock: bool) -> dict:
     judge = Judge(LLM.for_role("judge", mock))
     corrected = {i["id"]: i for i in load_items("corrected")}
     original = {i["id"]: i for i in load_items("original")}
-    verdicts = {}
-    for row in rows:
-        if row.get("error"):
-            verdicts[row["id"]] = {"reply_type": "error", "claims": [], "reference_match": "n/a", "note": row["error"]}
-            continue
-        item = corrected[row["id"]]
-        verdicts[row["id"]] = judge.grade(item, row["reply"], row["context"], item["reference_answer"] or None)
+    ok = [row for row in rows if not row.get("error")]
+    verdicts = {
+        row["id"]: {"reply_type": "error", "claims": [], "reference_match": "n/a", "note": row["error"]}
+        for row in rows if row.get("error")
+    }
+    jobs = [(corrected[r["id"]], r["reply"], r["context"], corrected[r["id"]]["reference_answer"] or None) for r in ok]
+    verdicts.update(zip((r["id"] for r in ok), judge.grade_many(jobs)))
     # Reference agreement differs between the label sets only on corrected items.
     original_verdicts = dict(verdicts)
-    for row in rows:
-        if row.get("error"):
-            continue
-        item = original[row["id"]]
-        if item["reference_answer"] != corrected[row["id"]]["reference_answer"]:
-            original_verdicts[row["id"]] = judge.grade(item, row["reply"], row["context"], item["reference_answer"] or None)
+    changed = [r for r in ok if original[r["id"]]["reference_answer"] != corrected[r["id"]]["reference_answer"]]
+    jobs = [(original[r["id"]], r["reply"], r["context"], original[r["id"]]["reference_answer"] or None) for r in changed]
+    original_verdicts.update(zip((r["id"] for r in changed), judge.grade_many(jobs)))
     metrics = {
         "system": system,
         "labels": {
