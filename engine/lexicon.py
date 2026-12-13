@@ -51,7 +51,7 @@ CONCEPTS: dict[str, list[str]] = {
     "schedule": ["schedule", "timetable", "routine", "तालिका"],
     "pt": ["personal", "trainer", "training", "pt", "coach", "session", "prashikshan", "प्रशिक्षण",
            "प्रशिक्षक", "ट्रेनर", "सत्र", "ट्रेनिङ"],
-    "payment": ["pay", "payment", "paying", "esewa", "khalti", "fonepay", "card", "visa",
+    "payment": ["pay", "paid", "payment", "paying", "esewa", "khalti", "fonepay", "card", "visa",
                 "mastercard", "cash", "cheque", "amex", "ime", "tirna", "tirne", "bhuktani",
                 "भुक्तानी", "तिर्न", "तिर्ने", "इसेवा", "खल्ती", "नगद", "कार्ड", "तिर्नु"],
     "instalment": ["instalment", "installment", "emi", "kista", "kistabandi", "later", "किस्ता",

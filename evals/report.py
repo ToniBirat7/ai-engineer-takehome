@@ -37,7 +37,7 @@ def comparison(metrics: dict) -> str:
     row("latency mean / p95 (s)", lambda x: f"{x['latency_s']['mean']:.2f} / {x['latency_s']['p95']:.2f}")
     for field in ("name", "phone", "preferred_branch"):
         row(f"lead {field}: precision / recall", lambda x, f=field: f"{_pct(x['leads'][f]['precision'])} / {_pct(x['leads'][f]['recall'])}")
-        row(f"lead {field}: wrong values", lambda x, f=field: str(x["leads"][f]["wrong_value"]))
+        row(f"lead {field}: false positives", lambda x, f=field: str(x["leads"][f]["false_positive"]))
     row("script match", lambda x: _pct(x["script_match"]["overall"]))
     row("ne_latin replied in romanised Nepali", lambda x: _pct(x["ne_latin_replied_in_romanised_nepali"]))
     row("replies with a number not in context", lambda x: str(x["numbers_check"]["replies_with_unsupported_numbers"]))

@@ -61,6 +61,8 @@ def test_phone_rejected(text):
         ("mero name Ram Kumar, number 9851012345", "Ram Kumar"),
         ("मेरो नाम हरि हो।", "हरि"),
         ("मेरो नाम गीता श्रेष्ठ, नम्बर ९८५१०१२३४५", "गीता श्रेष्ठ"),
+        ("my name is sabina rai", "Sabina Rai"),
+        ("name: bikash karki, number 9851012345", "Bikash Karki"),
     ],
 )
 def test_name_found(text, expected):

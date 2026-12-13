@@ -13,10 +13,11 @@ import sys
 import time
 from dataclasses import asdict, dataclass
 
-# USD per million tokens: (input, cached input read, cache write, output).
-# Anthropic: claude-api model table, cached 2026-11-03. OpenAI: public price page.
-# Check both before quoting a cost; a model missing here is reported with cost None.
+# USD per million tokens: (input, cached read, cache write, output).
+# Models missing here are reported with cost None.
 PRICES: dict[str, tuple[float, float, float, float]] = {
+    "claude-haiku-4-5": (1.00, 0.10, 1.25, 5.00),
+    "claude-sonnet-4-5": (3.00, 0.30, 3.75, 15.00),
     "claude-haiku-5-5": (0.10, 0.01, 0.125, 0.50),
     "claude-sonnet-5-5": (2.00, 0.10, 2.50, 10.00),
     "claude-opus-5-5": (4.00, 0.20, 5.00, 20.00),
@@ -50,9 +51,13 @@ class Call:
 
 
 def cost_of(call: Call) -> float | None:
-    price = PRICES.get(call.model)
     if call.model == "mock":
         return 0.0
+    price = PRICES.get(call.model)
+    if price is None:
+        matches = [p for p in PRICES if call.model.startswith(p + "-")]
+        if matches:
+            price = PRICES[max(matches, key=len)]
     if price is None:
         return None
     p_in, p_cached, p_write, p_out = price
@@ -80,10 +85,10 @@ def pick_provider() -> str:
     requested = os.environ.get("PROVIDER", "").strip().lower()
     if requested in ("openai", "anthropic"):
         return requested
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        return "anthropic"
     if os.environ.get("OPENAI_API_KEY"):
         return "openai"
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return "anthropic"
     sys.exit("No provider key found. Set OPENAI_API_KEY or ANTHROPIC_API_KEY in .env, or use --mock.")
 
 

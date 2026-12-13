@@ -17,7 +17,7 @@ from .leads import Lead, extract_lead
 from .llm import LLM, Call
 from .prompts import format_documents, system_prompt, user_prompt
 from .retrieval import Retriever, mentions_topic
-from .templates import acknowledgement, asks_something, is_thanks
+from .templates import acknowledgement, can_use_template
 from .tenant import Doc, Tenant, canonical_doc
 from .text import reply_language
 
@@ -61,7 +61,7 @@ class Engine:
         steps["lead_and_language"] = time.perf_counter() - t
 
         gave_details = bool(found.name or found.phone or found.preferred_branch)
-        if not asks_something(message) and not mentions_topic(message) and (gave_details or is_thanks(message)):
+        if can_use_template(message, gave_details, mentions_topic(message)):
             result = Result(acknowledgement(language, found, lead), lead.as_dict(), language, "template")
         else:
             t = time.perf_counter()

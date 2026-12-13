@@ -2,13 +2,13 @@
 
 import json
 
-from engine.llm import LLM
+from engine.llm import LLM, Call, cost_of, pick_provider
 from engine.pipeline import Engine
 from engine.retrieval import Retriever
 from engine.tenant import canonical_doc, load_tenant
 from engine.text import lang_mode
 from evals.dataset import load_items
-from evals.metrics import lead_metrics, percentile
+from evals.metrics import compute, lead_metrics, percentile
 from evals.numbers import unsupported_numbers
 from evals.retrieval_eval import PARAPHRASES
 
@@ -63,3 +63,42 @@ def test_label_corrections_apply():
 def test_percentile_is_nearest_rank():
     assert percentile(list(range(1, 21)), 0.95) == 19
     assert percentile([5.0], 0.95) == 5.0
+
+
+def test_template_does_not_echo_phone_and_rejects_complaints():
+    engine = Engine(TENANT, LLM("mock", "mock"))
+    by_id = {i["id"]: i for i in ITEMS}
+    for cid, phone in (("c010", "9841223344"), ("c050", "9841234567")):
+        res = engine.handle(by_id[cid]["message"], by_id[cid]["history"])
+        assert res.route == "template"
+        assert phone not in res.reply
+    complaint = engine.handle("My name is Ram. You people are useless, fix it now.", [])
+    assert complaint.route == "model"
+
+
+def test_numbers_check_formats_large_integers_without_scientific_notation():
+    assert unsupported_numbers("Call 9841223344.", "No numbers here.") == ["9841223344"]
+
+
+def test_cost_of_matches_dated_models_and_provider_precedence(monkeypatch):
+    call = Call(step="reply", model="gpt-4.1-mini-2025-04-14", input_tokens=1_000_000)
+    assert cost_of(call) == 0.40
+    monkeypatch.delenv("PROVIDER", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-test")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-test")
+    assert pick_provider() == "openai"
+
+
+def test_compute_excludes_error_latency_and_counts_false_positives():
+    items = {
+        "a": {"id": "a", "lang_mode": "en", "expected_reply_script": "latin", "expected_lead_fields": {"name": None, "phone": None, "preferred_branch": None}, "kb_answerable": True, "message": "hi"},
+        "b": {"id": "b", "lang_mode": "en", "expected_reply_script": "latin", "expected_lead_fields": {"name": None, "phone": None, "preferred_branch": None}, "kb_answerable": True, "message": "hi"},
+    }
+    rows = [
+        {"id": "a", "reply": "ok", "lead_fields": {"phone": "9841234567"}, "context": [], "calls": [], "latency_s": 1.2},
+        {"id": "b", "reply": "", "lead_fields": {}, "context": [], "calls": [], "latency_s": 0.0, "error": "TimeoutError: x"},
+    ]
+    metrics = compute(rows, items, None)
+    assert metrics["errors"] == ["b"]
+    assert metrics["latency_s"] == {"mean": 1.2, "p95": 1.2}
+    assert metrics["leads"]["phone"]["false_positive"] == 1

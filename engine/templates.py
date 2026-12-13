@@ -25,6 +25,13 @@ _ENGLISH_AUX_START = {"is", "are", "do", "does", "did", "can", "could", "will", 
 _THANKS = {"thanks", "thank", "thx", "dhanyabad", "dhanyavad", "dhanyabaad", "धन्यवाद", "ok", "okay", "ठीक"}
 
 
+_ISSUE_OR_INJECTION = {
+    "inactive", "charged", "deducted", "broken", "useless", "problem", "issue",
+    "failed", "error", "fix", "complaint", "ignore", "prompt", "system",
+    "refund", "cancel", "काटियो", "फिर्ता", "बिर्सनुहोस्", "समस्या",
+}
+
+
 def asks_something(message: str) -> bool:
     if "?" in message or "？" in message:
         return True
@@ -39,6 +46,15 @@ def is_thanks(message: str) -> bool:
     return any(w in _THANKS for w in words)
 
 
+def can_use_template(message: str, gave_details: bool, mentions_kb_topic: bool) -> bool:
+    if asks_something(message) or mentions_kb_topic or not (gave_details or is_thanks(message)):
+        return False
+    words = re.findall(r"[A-Za-z]+|[\u0900-\u0963\u0971-\u097F]+", message.lower())
+    if len(words) > 20:
+        return False
+    return not any(w in _ISSUE_OR_INJECTION for w in words)
+
+
 _BRANCH_DEVANAGARI = {"Thamel": "थमेल", "Baluwatar": "बालुवाटार", "Jhamsikhel": "झम्सिखेल"}
 
 _TEXT = {
@@ -46,7 +62,7 @@ _TEXT = {
         "thanks": "You're welcome. Message us any time if you have more questions.",
         "ack": "Thank you{name}. I have noted {items}.",
         "ack_name": "Thank you{name}.",
-        "phone": "your number {phone}",
+        "phone": "your phone number",
         "branch": "{branch} as your preferred branch",
         "and": " and ",
         "ask_phone": "Could you also share a phone number we can reach you on?",
@@ -58,7 +74,7 @@ _TEXT = {
         "thanks": "धन्यवाद! अरू केही जान्न चाहनुभयो भने सोध्नुहोला।",
         "ack": "धन्यवाद{name}। मैले {items} टिपेँ।",
         "ack_name": "धन्यवाद{name}।",
-        "phone": "तपाईंको नम्बर {phone}",
+        "phone": "तपाईंको फोन नम्बर",
         "branch": "{branch} शाखा",
         "and": " र ",
         "ask_phone": "सम्पर्कका लागि तपाईंको फोन नम्बर पनि दिनुहुन्छ कि?",
@@ -70,7 +86,7 @@ _TEXT = {
         "thanks": "Dhanyabad! Aru kehi janna man lagyo bhane sodhnu hola.",
         "ack": "Dhanyabad{name}. Maile {items} note gare.",
         "ack_name": "Dhanyabad{name}.",
-        "phone": "tapai ko number {phone}",
+        "phone": "tapai ko phone number",
         "branch": "{branch} branch",
         "and": " ra ",
         "ask_phone": "Sampark ko lagi tapai ko phone number pani dinu huncha?",
@@ -88,7 +104,7 @@ def acknowledgement(language: str, found: Lead, known: Lead) -> str:
         return t["thanks"]
     items = []
     if found.phone:
-        items.append(t["phone"].format(phone=found.phone))
+        items.append(t["phone"])
     if found.preferred_branch:
         branch = found.preferred_branch
         items.append(t["branch"].format(branch=_BRANCH_DEVANAGARI[branch] if language == "ne_deva" else branch))

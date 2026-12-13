@@ -31,12 +31,16 @@ def _gold(item: dict) -> set[str]:
 
 
 def _recall(search, queries: list[dict], k: int) -> dict:
-    hits, totals = defaultdict(int), defaultdict(int)
+    hits, all_hits, totals = defaultdict(int), defaultdict(int), defaultdict(int)
     for q in queries:
         totals[q["lang_mode"]] += 1
-        hits[q["lang_mode"]] += bool(_gold(q) & set(search(q["message"], k)))
+        gold = _gold(q)
+        got = set(search(q["message"], k))
+        hits[q["lang_mode"]] += bool(gold & got)
+        all_hits[q["lang_mode"]] += gold.issubset(got)
     row = {m: f"{hits[m]}/{totals[m]}" for m in MODES if totals[m]}
     row["all"] = f"{sum(hits.values())}/{sum(totals.values())}"
+    row["all_docs"] = f"{sum(all_hits.values())}/{sum(totals.values())}"
     return row
 
 
@@ -66,7 +70,7 @@ def retrieval_report() -> str:
         f"Index build: {build_ms:.1f} ms for {len(tenant.docs)} documents, in process. Rebuilt whenever kb/ changes.",
     ]
     for title, queries in sets.items():
-        lines += ["", f"## {title}, {len(queries)} questions", "", "| retriever | k | " + " | ".join(MODES) + " | all |", "|---|---|" + "---|" * (len(MODES) + 1)]
+        lines += ["", f"## {title}, {len(queries)} questions", "", "| retriever | k | " + " | ".join(MODES) + " | any-doc | all-docs |", "|---|---|" + "---|" * (len(MODES) + 2)]
         for name, search, ks in (
             ("baseline.py keyword overlap (top 5 chunks)", baseline_docs, (5,)),
             ("BM25, words only", lambda q, k: [h.doc_id for h in plain.search(q, k)], (1, 3, 5)),
@@ -74,5 +78,5 @@ def retrieval_report() -> str:
         ):
             for k in ks:
                 row = _recall(search, queries, k)
-                lines.append(f"| {name} | {k} | " + " | ".join(row.get(m, "-") for m in MODES) + f" | {row['all']} |")
+                lines.append(f"| {name} | {k} | " + " | ".join(row.get(m, "-") for m in MODES) + f" | {row['all']} | {row['all_docs']} |")
     return "\n".join(lines) + "\n"

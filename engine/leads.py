@@ -52,8 +52,6 @@ class Lead:
         )
 
 
-# ---------------------------------------------------------------- phone
-
 def _normalise_phone(digits: str, mobile_prefixes: tuple[str, ...]) -> str | None:
     if len(digits) == 13 and digits.startswith("977"):
         digits = digits[3:]
@@ -121,8 +119,6 @@ def extract_phone(text: str, business_numbers: frozenset[str], mobile_prefixes: 
     return distinct[0] if len(distinct) == 1 else None
 
 
-# ---------------------------------------------------------------- name
-
 _NOT_NAMES = {
     "sir", "madam", "hi", "hello", "here", "interested", "looking", "moving", "planning",
     "thinking", "new", "not", "a", "an", "the", "student", "member", "premium", "plus",
@@ -130,10 +126,17 @@ _NOT_NAMES = {
     "thamel", "baluwatar", "jhamsikhel", "pregnant", "ready", "sorry", "fine", "ok",
 }
 
+_NAME_EN_EXPLICIT = re.compile(
+    r"\b(?i:my\s+name\s+is|my\s+name's|name\s*[:-])\s+"
+    r"([A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*){0,2})"
+)
 _NAME_EN = re.compile(
-    r"\b(?i:my\s+name\s+is|my\s+name's|name\s*[:-]|this\s+is|i\s+am|i'm|im)\s+"
+    r"\b(?i:this\s+is|i\s+am|i'm|im)\s+"
     r"([A-Z][a-zA-Z'-]+(?:\s+[A-Z][a-zA-Z'-]+){0,2})"
 )
+_EN_NAME_STOP = _NOT_NAMES | {
+    "and", "my", "number", "no", "phone", "call", "reach", "can", "i", "im", "i'm", "want", "please",
+}
 _NAME_ROMAN = re.compile(
     r"\b(?i:mero\s+(?:naam|nam|name)|naam\s*[:-])\s+([A-Za-z][A-Za-z'-]*(?:\s+[A-Za-z][A-Za-z'-]*){0,2})"
 )
@@ -163,18 +166,22 @@ def extract_name(text: str) -> str | None:
     if m:
         name = _clean_name(m.group(1).split(), _ROMAN_NAME_STOP)
         return name.title() if name else None
+    m = _NAME_EN_EXPLICIT.search(text)
+    if m:
+        name = _clean_name(m.group(1).split(), _EN_NAME_STOP)
+        if name:
+            return name.title() if name.islower() else name
+        return None
     m = _NAME_EN.search(text)
     if m:
         return _clean_name(m.group(1).split(), _NOT_NAMES)
     return None
 
 
-# ---------------------------------------------------------------- branch
-
 _BRANCH_ALIASES = {
     "Thamel": ["thamel", "थमेल"],
     "Baluwatar": ["baluwatar", "baluatar", "baluwater", "बालुवाटार", "बालुवाटर", "बालुटार"],
-    "Jhamsikhel": ["jhamsikhel", "jhamshikhel", "jhamsikhel", "jhamsikhyal", "झम्सिखेल", "झमसिखेल", "झाम्सिखेल"],
+    "Jhamsikhel": ["jhamsikhel", "jhamshikhel", "jhamsikhyal", "झम्सिखेल", "झमसिखेल", "झाम्सिखेल"],
 }
 
 
@@ -207,8 +214,6 @@ def extract_branch(text: str) -> str | None:
                 named.add(branch)
     return named.pop() if len(named) == 1 else None
 
-
-# ---------------------------------------------------------------- whole message
 
 def extract_lead(text: str, business_numbers: frozenset[str], mobile_prefixes: tuple[str, ...]) -> Lead:
     return Lead(

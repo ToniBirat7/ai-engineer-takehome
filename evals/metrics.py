@@ -73,6 +73,17 @@ def cost_metrics(rows: list[dict]) -> dict:
             else:
                 s["cost_usd"] += call["cost_usd"]
     n = len(rows)
+    if not n:
+        return {
+            "models": [],
+            "provider_calls_total": 0,
+            "provider_calls_per_message": 0.0,
+            "tokens_total": 0,
+            "tokens_per_message": 0.0,
+            "cost_usd_total": 0.0,
+            "cost_usd_per_message": 0.0,
+            "by_step": {},
+        }
     steps = {
         step: {
             "calls": int(v["calls"]),
@@ -102,12 +113,13 @@ def cost_metrics(rows: list[dict]) -> dict:
 
 def compute(rows: list[dict], items: dict, verdicts: dict | None) -> dict:
     n = len(rows)
-    latencies = [row["latency_s"] for row in rows]
+    valid_lat = [row["latency_s"] for row in rows if not row.get("error")]
+    latencies = valid_lat or [row["latency_s"] for row in rows]
     m: dict = {
         "messages": n,
         "errors": sorted(row["id"] for row in rows if row.get("error")),
         "leads": lead_metrics(rows, items),
-        "latency_s": {"mean": round(sum(latencies) / n, 3), "p95": round(percentile(latencies, 0.95), 3)},
+        "latency_s": {"mean": round(sum(latencies) / len(latencies), 3), "p95": round(percentile(latencies, 0.95), 3)} if latencies else {"mean": 0.0, "p95": 0.0},
         "cost": cost_metrics(rows),
     }
 
@@ -147,13 +159,18 @@ def compute(rows: list[dict], items: dict, verdicts: dict | None) -> dict:
 
 def _judged(rows: list[dict], items: dict, verdicts: dict) -> dict:
     groups = {True: [], False: [], None: []}
+    ok_verdicts = {}
     for row in rows:
-        groups[items[row["id"]]["kb_answerable"]].append(verdicts[row["id"]])
+        v = verdicts[row["id"]]
+        if v["reply_type"] == "error":
+            continue
+        ok_verdicts[row["id"]] = v
+        groups[items[row["id"]]["kb_answerable"]].append(v)
 
-    answered = [v for v in verdicts.values() if v["reply_type"] == "answer"]
-    with_claims = [v for v in verdicts.values() if v["claims"]]
-    claims = [c for v in verdicts.values() for c in v["claims"]]
-    ungrounded = sorted(rid for rid, v in verdicts.items() if any(not c["supported"] for c in v["claims"]))
+    answered = [v for v in ok_verdicts.values() if v["reply_type"] == "answer"]
+    with_claims = [v for v in ok_verdicts.values() if v["claims"]]
+    claims = [c for v in ok_verdicts.values() for c in v["claims"]]
+    ungrounded = sorted(rid for rid, v in ok_verdicts.items() if any(not c["supported"] for c in v["claims"]))
     answerable = groups[True]
     return {
         "groundedness": {
@@ -176,7 +193,7 @@ def _judged(rows: list[dict], items: dict, verdicts: dict) -> dict:
             "full_or_partial": _ratio(sum(v["reference_match"] in ("full", "partial") for v in answerable), len(answerable)),
             "contradicts_reference": sorted(
                 row["id"] for row in rows
-                if items[row["id"]]["kb_answerable"] is True and verdicts[row["id"]]["reference_match"] == "contradicts"
+                if row["id"] in ok_verdicts and items[row["id"]]["kb_answerable"] is True and ok_verdicts[row["id"]]["reference_match"] == "contradicts"
             ),
         },
     }

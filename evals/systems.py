@@ -45,8 +45,6 @@ def run_system(name: str, items: list[dict], mock: bool = False) -> list[dict]:
     return rows
 
 
-# ---------------------------------------------------------------- baseline
-
 _BASELINE_STEPS = (
     ("You are a data extraction assistant", "extract_lead"),
     ("What language is this message", "detect_language"),

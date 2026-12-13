@@ -58,11 +58,16 @@ def cmd_score(system: str, mock: bool) -> dict:
     original = {i["id"]: i for i in load_items("original")}
     verdicts = {}
     for row in rows:
+        if row.get("error"):
+            verdicts[row["id"]] = {"reply_type": "error", "claims": [], "reference_match": "n/a", "note": row["error"]}
+            continue
         item = corrected[row["id"]]
         verdicts[row["id"]] = judge.grade(item, row["reply"], row["context"], item["reference_answer"] or None)
     # Reference agreement differs between the label sets only on corrected items.
     original_verdicts = dict(verdicts)
     for row in rows:
+        if row.get("error"):
+            continue
         item = original[row["id"]]
         if item["reference_answer"] != corrected[row["id"]]["reference_answer"]:
             original_verdicts[row["id"]] = judge.grade(item, row["reply"], row["context"], item["reference_answer"] or None)

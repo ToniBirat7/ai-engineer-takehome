@@ -42,5 +42,5 @@ def unsupported_numbers(reply: str, context: str, message: str = "", allow_arith
 
     times, numbers = _times_and_numbers(reply)
     bad = [t for t in sorted(times) if t not in allowed_times]
-    bad += [f"{n:g}" for n in sorted(numbers) if n not in allowed]
+    bad += [str(int(n)) if n.is_integer() else f"{n:g}" for n in sorted(numbers) if n not in allowed]
     return bad

@@ -112,6 +112,8 @@ class Judge:
         # Room for the model's thinking as well as the JSON.
         text, call = self.llm.complete("judge", SYSTEM, prompt, max_tokens=8000, schema=SCHEMA, effort="medium")
         self.calls.append(call)
+        if not text:
+            return {"reply_type": "error", "claims": [], "reference_match": "n/a", "note": "empty judge response"}
         verdict = json.loads(text)
         if self.llm.model != "mock":
             self.cache[key] = verdict
