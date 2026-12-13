@@ -8,7 +8,10 @@ which is what groundedness is judged against.
 from __future__ import annotations
 
 import os
+import threading
 import time
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 
 from engine.llm import DEFAULT_MODELS, LLM, Call, cost_of, pick_provider
 from engine.pipeline import Engine
@@ -22,15 +25,14 @@ def run_system(name: str, items: list[dict], mock: bool = False) -> list[dict]:
         return _run_baseline(items, mock)
     tenant = load_tenant()
     engine = Engine(tenant, LLM.for_role("engine", mock), full_kb=(name == "engine-fullkb"))
-    rows = []
-    for item in items:
+
+    def run_one(item: dict) -> dict:
         try:
             res = engine.handle(item["message"], item["history"])
         except Exception as exc:  # one failed message must not lose the rest of the run
-            rows.append(_error_row(item, exc))
-            continue
+            return _error_row(item, exc)
         context = [{"source": d, "text": tenant.doc(d).text} for d in res.context_doc_ids]
-        rows.append({
+        return {
             "id": item["id"],
             "reply": res.reply,
             "lead_fields": res.lead_fields,
@@ -41,9 +43,30 @@ def run_system(name: str, items: list[dict], mock: bool = False) -> list[dict]:
             "calls": [c.as_dict() for c in res.calls],
             "step_latency_s": res.step_latency_s,
             "latency_s": res.latency_s,
-        })
-        _progress(name, rows[-1], len(rows), len(items))
-    return rows
+        }
+
+    return _run_all(name, items, run_one)
+
+
+def _run_all(name: str, items: list[dict], run_one: Callable[[dict], dict]) -> list[dict]:
+    """Run every message, RUN_WORKERS at a time, rows kept in input order.
+
+    Each turn is timed inside its own thread, so running messages side by side
+    shortens the run without changing any one turn's latency. With several
+    Gemini keys each concurrent call goes to a different key.
+    """
+    done, lock = [0], threading.Lock()
+
+    def run_and_report(item: dict) -> dict:
+        row = run_one(item)
+        with lock:
+            done[0] += 1
+            _progress(name, row, done[0], len(items))
+        return row
+
+    workers = max(1, int(os.environ.get("RUN_WORKERS", "1")))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        return list(pool.map(run_and_report, items))
 
 
 _BASELINE_STEPS = (
@@ -69,9 +92,10 @@ def _run_baseline(items: list[dict], mock: bool) -> list[dict]:
     """
     import baseline
 
+    turn = threading.local()  # each thread records its own turn's calls and context
+
     class RecordingProvider(baseline.Provider):
         def __init__(self, mock: bool):
-            self.calls: list[Call] = []
             if not mock and pick_provider() == "gemini":
                 self.mock, self.name = False, "gemini"
                 self.model = os.environ.get("BASELINE_MODEL") or os.environ.get("ENGINE_MODEL") or DEFAULT_MODELS["gemini"]["engine"]
@@ -85,7 +109,7 @@ def _run_baseline(items: list[dict], mock: bool) -> list[dict]:
                     _baseline_step(prompt), "", prompt, max_tokens=1024, temperature=temperature
                 )
                 usage.add(call.input_tokens + call.cached_input_tokens + call.output_tokens)
-                self.calls.append(call)
+                turn.calls.append(call)
                 return text
             call = Call(step=_baseline_step(prompt), model=self.model)
             t0 = time.perf_counter()
@@ -116,51 +140,47 @@ def _run_baseline(items: list[dict], mock: bool) -> list[dict]:
                 text = "".join(b.text for b in resp.content if b.type == "text").strip()
             call.latency_s = round(time.perf_counter() - t0, 3)
             call.cost_usd = cost_of(call)
-            self.calls.append(call)
+            turn.calls.append(call)
             return text
 
-    captured: dict = {}
     original_retrieve = baseline.retrieve
 
     def recording_retrieve(query, kb, top_k=5):
-        captured["context"] = original_retrieve(query, kb, top_k)
-        return captured["context"]
+        turn.context = original_retrieve(query, kb, top_k)
+        return turn.context
 
     baseline.retrieve = recording_retrieve
     provider = RecordingProvider(mock)
     kb = baseline.load_kb()
-    rows = []
+
+    def run_one(item: dict) -> dict:
+        turn.calls, turn.context = [], []
+        conversation = baseline.Conversation(history=list(item.get("history") or []))
+        t0 = time.perf_counter()
+        try:
+            out = baseline.handle_message(provider, kb, conversation, item["message"])
+        except Exception as exc:
+            return _error_row(item, exc, turn.calls)
+        return {
+            "id": item["id"],
+            "reply": out["reply"],
+            "lead_fields": out["lead_fields"],
+            "route": "model",
+            "reply_language": out["detected_language"],
+            "retrieved": out["retrieved"],
+            "context": [
+                {"source": chunk.split("\n", 1)[0], "text": chunk.split("\n", 1)[1]}
+                for chunk in turn.context
+            ],
+            "calls": [c.as_dict() for c in turn.calls],
+            "step_latency_s": {},
+            "latency_s": round(time.perf_counter() - t0, 3),
+        }
+
     try:
-        for item in items:
-            provider.calls = []
-            captured.clear()
-            conversation = baseline.Conversation(history=list(item.get("history") or []))
-            t0 = time.perf_counter()
-            try:
-                out = baseline.handle_message(provider, kb, conversation, item["message"])
-            except Exception as exc:
-                rows.append(_error_row(item, exc, provider.calls))
-                continue
-            latency = round(time.perf_counter() - t0, 3)
-            rows.append({
-                "id": item["id"],
-                "reply": out["reply"],
-                "lead_fields": out["lead_fields"],
-                "route": "model",
-                "reply_language": out["detected_language"],
-                "retrieved": out["retrieved"],
-                "context": [
-                    {"source": chunk.split("\n", 1)[0], "text": chunk.split("\n", 1)[1]}
-                    for chunk in captured.get("context", [])
-                ],
-                "calls": [c.as_dict() for c in provider.calls],
-                "step_latency_s": {},
-                "latency_s": latency,
-            })
-            _progress("baseline", rows[-1], len(rows), len(items))
+        return _run_all("baseline", items, run_one)
     finally:
         baseline.retrieve = original_retrieve
-    return rows
 
 
 def _error_row(item: dict, exc: Exception, calls: list[Call] | None = None) -> dict:

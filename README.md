@@ -15,7 +15,8 @@ pytest                            # rule-based parts, no key
 `evals/` is the harness. Models can be overridden with `ENGINE_MODEL` and `JUDGE_MODEL`.
 On Gemini, `baseline.py` has no provider path of its own, so the harness runs it on the engine's model (or `BASELINE_MODEL`).
 `GEMINI_API_KEY` may hold several keys, comma separated: a rate-limited key is rested and the next one used.
-The judge grades in parallel (`JUDGE_WORKERS`, default 4); the systems themselves run one message at a time so latency is measured honestly.
+The judge grades in parallel (`JUDGE_WORKERS`, default 4).
+Systems run one message at a time unless `RUN_WORKERS` is set; each turn is timed in its own thread either way, and with several Gemini keys each parallel call uses a different key.
 
 The original task README follows.
 

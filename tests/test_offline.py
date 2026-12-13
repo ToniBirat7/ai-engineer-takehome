@@ -185,3 +185,14 @@ def test_retry_errors_reruns_only_failed_messages(monkeypatch, tmp_path):
     assert [r["id"] for r in rows] == ids
     assert rows[0]["reply"] == rows[2]["reply"] == "kept"
     assert "error" not in rows[1] and rows[1]["reply"]
+
+
+def test_parallel_runs_keep_each_turns_calls_and_context_apart(monkeypatch):
+    from evals.systems import run_system
+
+    def run(workers: str) -> list[tuple]:
+        monkeypatch.setenv("RUN_WORKERS", workers)
+        rows = run_system("baseline", ITEMS[:12], mock=True)
+        return [(r["id"], r["reply"], [c["step"] for c in r["calls"]], r["context"]) for r in rows]
+
+    assert run("1") == run("6")
