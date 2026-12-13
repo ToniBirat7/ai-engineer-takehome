@@ -149,3 +149,22 @@ def test_gemini_pool_raises_other_client_errors(monkeypatch):
         assert exc.code == 400
     else:
         raise AssertionError("a 400 must not be retried")
+
+
+def test_gemini_pool_waits_on_an_overloaded_model_instead_of_resting_the_key(monkeypatch):
+    from google.genai import errors
+
+    waits = []
+    monkeypatch.setattr("engine.llm.time.sleep", waits.append)
+
+    class Flaky(_FakeModels):
+        def generate_content(self, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                raise errors.ClientError(429, {"error": {"code": 429, "message": "Resource has been exhausted (e.g. check quota)."}})
+            return "ok"
+
+    pool = GeminiPool(["a"])
+    pool._clients = [Flaky()]
+    assert pool.generate(model="m", contents="x") == "ok"
+    assert len(waits) == 1 and pool._rest_until == [0.0]

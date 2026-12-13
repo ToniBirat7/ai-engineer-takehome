@@ -131,6 +131,14 @@ class Judge:
     def grade_many(self, jobs: list[tuple[dict, str, list[dict], str | None]]) -> list[dict]:
         """Grade several replies at once, in order. Grading is not timed, so
         running it in parallel changes nothing but wall-clock time."""
-        workers = int(os.environ.get("JUDGE_WORKERS", "8"))
+        workers = int(os.environ.get("JUDGE_WORKERS", "4"))
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-            return list(pool.map(lambda job: self.grade(*job), jobs))
+            return list(pool.map(self._grade_or_error, jobs))
+
+    def _grade_or_error(self, job: tuple) -> dict:
+        # One failed grade is recorded and counted, not allowed to stop the run.
+        try:
+            return self.grade(*job)
+        except Exception as exc:
+            print(f"  judge failed: {type(exc).__name__}: {str(exc)[:200]}", flush=True)
+            return {"reply_type": "error", "claims": [], "reference_match": "n/a", "note": f"{type(exc).__name__}"}

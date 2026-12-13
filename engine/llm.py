@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import sys
 import threading
@@ -41,7 +42,10 @@ PRICES: dict[str, tuple[float, float, float, float]] = {
 DEFAULT_MODELS = {
     "openai": {"engine": "gpt-4.1-mini", "judge": "gpt-4.1"},
     "anthropic": {"engine": "claude-haiku-5-5", "judge": "claude-sonnet-5-5"},
-    "gemini": {"engine": "gemini-3.1-flash-lite", "judge": "gemini-3.8-flash"},
+    # 3.8 Flash would be the stronger judge, but its free tier allows only a
+    # few requests a minute; 3.5 Flash-Lite with thinking is newer than the
+    # engine's model and is validated by judge_check like any other judge.
+    "gemini": {"engine": "gemini-3.1-flash-lite", "judge": "gemini-3.5-flash-lite"},
 }
 
 # Checked in this order when PROVIDER is not set.
@@ -251,8 +255,9 @@ class GeminiPool:
 
     Rate limits apply per project, so a key that is rate limited is rested
     until the time the API asks for and the next key is used. A key that is
-    invalid or out of credit is dropped. Overloaded (503) and other server
-    errors are retried with backoff.
+    invalid or out of credit is dropped. When the model itself is overloaded
+    (5xx, or a 429 saying the shared resource is exhausted) another key does
+    not help, so the call waits with growing, jittered backoff instead.
     """
 
     def __init__(self, keys: list[str]):
@@ -268,7 +273,7 @@ class GeminiPool:
         self._next = 0
         self._lock = threading.Lock()
 
-    SERVER_RETRIES = 5
+    SERVER_RETRIES = 8
 
     def _take(self) -> int:
         with self._lock:
@@ -297,20 +302,26 @@ class GeminiPool:
             try:
                 return self._clients[i].models.generate_content(**kwargs)
             except errors.APIError as exc:
-                if exc.code == 429 and rate_limited < 2 * len(self._clients):
-                    rate_limited += 1
-                    self._rest(i, _retry_after(str(exc)))
-                elif exc.code in (401, 402, 403) or "API_KEY_INVALID" in str(exc):
+                text = str(exc)
+                overloaded = exc.code in (500, 502, 503, 504) or (exc.code == 429 and "Resource has been exhausted" in text)
+                if exc.code in (401, 402, 403) or "API_KEY_INVALID" in text:
                     self._rest(i, float("inf"))  # revoked, unpaid or not enabled: never retried
-                elif exc.code in (500, 502, 503, 504) and server_errors < self.SERVER_RETRIES:
+                elif overloaded and server_errors < self.SERVER_RETRIES:
                     server_errors += 1
-                    time.sleep(2**server_errors)
+                    _backoff(server_errors)
+                elif exc.code == 429 and not overloaded and rate_limited < 2 * len(self._clients):
+                    rate_limited += 1
+                    self._rest(i, _retry_after(text))
                 else:
                     raise
             except httpx2.TimeoutException:
                 if server_errors >= self.SERVER_RETRIES:
                     raise
                 server_errors += 1
+
+
+def _backoff(attempt: int) -> None:
+    time.sleep(min(2**attempt, 60) * (0.5 + random.random()))
 
 
 def _retry_after(message: str) -> float:
