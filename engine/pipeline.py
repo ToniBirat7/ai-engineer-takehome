@@ -22,7 +22,7 @@ from .tenant import Doc, Tenant, canonical_doc
 from .text import reply_language
 
 CONTACT_DOC = "25-contact.md"
-LOCATIONS_DOC = "02-locations.md"  # the branch names an acknowledgement may ask about
+LOCATIONS_DOC = "02-locations.md"  # branch names: the acknowledgement and every reply may use them
 
 
 @dataclass
@@ -43,8 +43,9 @@ class Engine:
         self.tenant, self.llm, self.k, self.full_kb = tenant, llm, k, full_kb
         self.retriever = Retriever(tenant.docs)
         canonical = tuple(d for d in tenant.docs if canonical_doc(d.doc_id) == d.doc_id)
-        self.kb_docs = tuple(d for d in canonical if d.doc_id != CONTACT_DOC)
-        self.system = system_prompt(tenant.name, tenant.doc(CONTACT_DOC), self.kb_docs if full_kb else None)
+        in_system = (LOCATIONS_DOC, CONTACT_DOC)  # always in the cached system prompt
+        self.kb_docs = tuple(d for d in canonical if d.doc_id not in in_system)
+        self.system = system_prompt(tenant.name, tenant.doc(LOCATIONS_DOC), tenant.doc(CONTACT_DOC), self.kb_docs if full_kb else None)
 
     def handle(self, message: str, history: list[dict] | None = None) -> Result:
         history = history or []
@@ -85,7 +86,7 @@ class Engine:
                 language,
                 "model",
                 retrieved=[{"doc_id": h.doc_id, "score": h.score} for h in hits],
-                context_doc_ids=[d.doc_id for d in docs] + [CONTACT_DOC],
+                context_doc_ids=list(dict.fromkeys([d.doc_id for d in docs] + [LOCATIONS_DOC, CONTACT_DOC])),
                 calls=[call],
             )
 
