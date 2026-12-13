@@ -1,4 +1,4 @@
-"""One thin client over OpenAI and Anthropic that records every billed call.
+"""One thin client over OpenAI, Anthropic and Gemini that records every billed call.
 
 Each call is recorded separately with its step name, token counts (uncached,
 cached and cache-write input, output), latency and dollar cost, so a run can be
@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
+import threading
 import time
 from dataclasses import asdict, dataclass
 
@@ -26,13 +28,24 @@ PRICES: dict[str, tuple[float, float, float, float]] = {
     "gpt-4.1": (2.00, 0.50, 2.00, 8.00),
     "gpt-4.1-mini": (0.40, 0.10, 0.40, 1.60),
     "gpt-4.1-nano": (0.10, 0.025, 0.10, 0.40),
+    # Gemini paid-tier list prices, so a free-tier run still reports what it
+    # would cost. Implicit caching has no write charge. The 3.6 and 3.8 Flash
+    # prices double on 2027-01-01.
+    "gemini-2.5-flash-lite": (0.10, 0.01, 0.0, 0.40),
+    "gemini-3.1-flash-lite": (0.25, 0.025, 0.0, 1.50),
+    "gemini-3.5-flash-lite": (0.30, 0.03, 0.0, 2.50),
+    "gemini-3.6-flash": (0.75, 0.075, 0.0, 3.75),
+    "gemini-3.8-flash": (0.75, 0.075, 0.0, 3.75),
 }
 
 DEFAULT_MODELS = {
-    # role: (openai, anthropic)
-    "engine": ("gpt-4.1-mini", "claude-haiku-5-5"),
-    "judge": ("gpt-4.1", "claude-sonnet-5-5"),
+    "openai": {"engine": "gpt-4.1-mini", "judge": "gpt-4.1"},
+    "anthropic": {"engine": "claude-haiku-5-5", "judge": "claude-sonnet-5-5"},
+    "gemini": {"engine": "gemini-3.1-flash-lite", "judge": "gemini-3.8-flash"},
 }
+
+# Checked in this order when PROVIDER is not set.
+PROVIDER_KEYS = {"openai": "OPENAI_API_KEY", "anthropic": "ANTHROPIC_API_KEY", "gemini": "GEMINI_API_KEY"}
 
 
 @dataclass
@@ -83,13 +96,12 @@ def load_dotenv(path: str = ".env") -> None:
 
 def pick_provider() -> str:
     requested = os.environ.get("PROVIDER", "").strip().lower()
-    if requested in ("openai", "anthropic"):
+    if requested in PROVIDER_KEYS:
         return requested
-    if os.environ.get("OPENAI_API_KEY"):
-        return "openai"
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        return "anthropic"
-    sys.exit("No provider key found. Set OPENAI_API_KEY or ANTHROPIC_API_KEY in .env, or use --mock.")
+    for provider, key in PROVIDER_KEYS.items():
+        if os.environ.get(key):
+            return provider
+    sys.exit("No provider key found. Set OPENAI_API_KEY, ANTHROPIC_API_KEY or GEMINI_API_KEY in .env, or use --mock.")
 
 
 class LLM:
@@ -103,6 +115,8 @@ class LLM:
             import anthropic
 
             self._client = anthropic.Anthropic(timeout=60)
+        elif provider == "gemini":
+            self._client = GeminiPool(os.environ.get("GEMINI_API_KEY", "").split(","))
         elif provider != "mock":
             raise ValueError(f"unknown provider {provider!r}")
 
@@ -112,8 +126,7 @@ class LLM:
             return cls("mock", "mock")
         provider = pick_provider()
         env_model = os.environ.get(f"{role.upper()}_MODEL")
-        default = DEFAULT_MODELS[role][0 if provider == "openai" else 1]
-        return cls(provider, env_model or default)
+        return cls(provider, env_model or DEFAULT_MODELS[provider][role])
 
     def complete(
         self,
@@ -123,8 +136,13 @@ class LLM:
         max_tokens: int,
         schema: dict | None = None,
         effort: str | None = None,
+        temperature: float | None = None,
     ) -> tuple[str, Call]:
-        """Run one completion. With a schema, the text returned is JSON that matches it."""
+        """Run one completion. With a schema, the text returned is JSON that matches it.
+
+        temperature is only used on Gemini, where the baseline adapter needs to
+        send baseline.py's own value; the other paths keep their fixed settings.
+        """
         call = Call(step=step, model=self.model)
         t0 = time.perf_counter()
         if self.provider == "mock":
@@ -133,6 +151,8 @@ class LLM:
             call.output_tokens = len(text) // 4
         elif self.provider == "openai":
             text = self._openai(system, user, max_tokens, schema, call)
+        elif self.provider == "gemini":
+            text = self._gemini(system, user, max_tokens, schema, effort, temperature, call)
         else:
             text = self._anthropic(system, user, max_tokens, schema, effort, call)
         call.latency_s = round(time.perf_counter() - t0, 3)
@@ -188,6 +208,116 @@ class LLM:
         if resp.stop_reason == "refusal":
             return ""
         return "".join(b.text for b in resp.content if b.type == "text").strip()
+
+
+    def _gemini(self, system, user, max_tokens, schema, effort, temperature, call) -> str:
+        from google.genai import types
+
+        config = types.GenerateContentConfig(
+            system_instruction=system or None,
+            max_output_tokens=max_tokens,
+            thinking_config=_gemini_thinking(self.model, effort),
+        )
+        if temperature is not None:
+            config.temperature = temperature
+        elif self.model.startswith("gemini-2"):
+            config.temperature = 0
+        # Gemini 3 models are tuned for their default temperature and can loop
+        # below it, so it is left alone there.
+        if schema:
+            config.response_mime_type = "application/json"
+            config.response_json_schema = schema
+        resp = self._client.generate(model=self.model, contents=user, config=config)
+        usage = resp.usage_metadata
+        cached = usage.cached_content_token_count or 0
+        call.input_tokens = (usage.prompt_token_count or 0) - cached
+        call.cached_input_tokens = cached
+        # Thinking tokens are billed as output.
+        call.output_tokens = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
+        return (resp.text or "").strip()
+
+
+def _gemini_thinking(model: str, effort: str | None):
+    """No thinking for replies; the judge's effort maps to a thinking level."""
+    from google.genai import types
+
+    if model.startswith("gemini-2"):
+        return types.ThinkingConfig(thinking_budget=-1 if effort else 0)
+    return types.ThinkingConfig(thinking_level=(effort or "minimal").upper())
+
+
+class GeminiPool:
+    """Gemini clients for one or more keys, given comma separated.
+
+    Rate limits apply per project, so a key that is rate limited is rested
+    until the time the API asks for and the next key is used. A key that is
+    invalid or out of credit is dropped. Overloaded (503) and other server
+    errors are retried with backoff.
+    """
+
+    def __init__(self, keys: list[str]):
+        from google import genai
+        from google.genai import types
+
+        keys = [k.strip() for k in keys if k.strip()]
+        if not keys:
+            sys.exit("GEMINI_API_KEY is empty.")
+        options = types.HttpOptions(timeout=120_000)
+        self._clients = [genai.Client(api_key=k, http_options=options) for k in keys]
+        self._rest_until = [0.0] * len(keys)
+        self._next = 0
+        self._lock = threading.Lock()
+
+    SERVER_RETRIES = 5
+
+    def _take(self) -> int:
+        with self._lock:
+            n = len(self._clients)
+            order = [(self._next + j) % n for j in range(n)]
+            i = min(order, key=lambda j: self._rest_until[j])
+            self._next = (i + 1) % n
+            return i
+
+    def _rest(self, i: int, seconds: float) -> None:
+        with self._lock:
+            self._rest_until[i] = max(self._rest_until[i], time.time() + seconds)
+
+    def generate(self, **kwargs):
+        import httpx2
+        from google.genai import errors
+
+        rate_limited, server_errors = 0, 0
+        while True:
+            i = self._take()
+            wait = self._rest_until[i] - time.time()
+            if wait == float("inf"):
+                raise RuntimeError("Every Gemini key is invalid or out of credit.")
+            if wait > 0:
+                time.sleep(min(wait, 120))
+            try:
+                return self._clients[i].models.generate_content(**kwargs)
+            except errors.APIError as exc:
+                if exc.code == 429 and rate_limited < 2 * len(self._clients):
+                    rate_limited += 1
+                    self._rest(i, _retry_after(str(exc)))
+                elif exc.code in (401, 402, 403) or "API_KEY_INVALID" in str(exc):
+                    self._rest(i, float("inf"))  # revoked, unpaid or not enabled: never retried
+                elif exc.code in (500, 502, 503, 504) and server_errors < self.SERVER_RETRIES:
+                    server_errors += 1
+                    time.sleep(2**server_errors)
+                else:
+                    raise
+            except httpx2.TimeoutException:
+                if server_errors >= self.SERVER_RETRIES:
+                    raise
+                server_errors += 1
+
+
+def _retry_after(message: str) -> float:
+    if "PerDay" in message:
+        return 24 * 3600.0
+    m = re.search(r"retryDelay['\"]?:\s*['\"](\d+(?:\.\d+)?)s", message)
+    return float(m.group(1)) + 1 if m else 60.0
 
 
 def _mock_text(user: str, schema: dict | None) -> str:

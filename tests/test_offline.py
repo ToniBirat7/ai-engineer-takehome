@@ -2,7 +2,7 @@
 
 import json
 
-from engine.llm import LLM, Call, cost_of, pick_provider
+from engine.llm import LLM, Call, GeminiPool, cost_of, pick_provider
 from engine.pipeline import Engine
 from engine.retrieval import Retriever
 from engine.tenant import canonical_doc, load_tenant
@@ -102,3 +102,50 @@ def test_compute_excludes_error_latency_and_counts_false_positives():
     assert metrics["errors"] == ["b"]
     assert metrics["latency_s"] == {"mean": 1.2, "p95": 1.2}
     assert metrics["leads"]["phone"]["false_positive"] == 1
+
+
+def test_gemini_is_picked_when_its_key_is_the_only_one(monkeypatch):
+    for var in ("PROVIDER", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "key-a,key-b")
+    assert pick_provider() == "gemini"
+
+
+class _FakeModels:
+    def __init__(self, error=None):
+        self.error, self.calls = error, 0
+        self.models = self
+
+    def generate_content(self, **kwargs):
+        self.calls += 1
+        if self.error:
+            raise self.error
+        return "ok"
+
+
+def test_gemini_pool_rests_rate_limited_keys_and_drops_dead_ones(monkeypatch):
+    from google.genai import errors
+
+    monkeypatch.setattr("engine.llm.time.sleep", lambda s: None)
+    limited = _FakeModels(errors.ClientError(429, {"error": {"code": 429, "details": [{"retryDelay": "30s"}]}}))
+    unpaid = _FakeModels(errors.ClientError(402, {"error": {"code": 402, "message": "credits depleted"}}))
+    working = _FakeModels()
+    pool = GeminiPool(["a", "b", "c"])
+    pool._clients = [limited, unpaid, working]
+    assert pool.generate(model="m", contents="x") == "ok"
+    assert pool.generate(model="m", contents="x") == "ok"
+    assert (limited.calls, unpaid.calls, working.calls) == (1, 1, 2)
+    assert pool._rest_until[1] == float("inf")
+
+
+def test_gemini_pool_raises_other_client_errors(monkeypatch):
+    from google.genai import errors
+
+    pool = GeminiPool(["a"])
+    pool._clients = [_FakeModels(errors.ClientError(400, {"error": {"code": 400, "message": "bad schema"}}))]
+    try:
+        pool.generate(model="m", contents="x")
+    except errors.ClientError as exc:
+        assert exc.code == 400
+    else:
+        raise AssertionError("a 400 must not be retried")

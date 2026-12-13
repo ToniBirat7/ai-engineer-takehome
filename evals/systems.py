@@ -7,9 +7,10 @@ which is what groundedness is judged against.
 
 from __future__ import annotations
 
+import os
 import time
 
-from engine.llm import LLM, Call, cost_of, pick_provider
+from engine.llm import DEFAULT_MODELS, LLM, Call, cost_of, pick_provider
 from engine.pipeline import Engine
 from engine.tenant import load_tenant
 
@@ -63,17 +64,29 @@ def _run_baseline(items: list[dict], mock: bool) -> list[dict]:
 
     Only the provider wrapper is replaced, to record input and output tokens
     per call; the prompts, retrieval, models and step order are baseline.py's.
+    baseline.py has no Gemini path, so on Gemini it runs on the engine's model
+    (or BASELINE_MODEL) and the two systems differ only in design.
     """
     import baseline
 
     class RecordingProvider(baseline.Provider):
         def __init__(self, mock: bool):
-            if not mock:
-                pick_provider()  # same key rules and error message as the engine
-            super().__init__(mock=mock)
             self.calls: list[Call] = []
+            if not mock and pick_provider() == "gemini":
+                self.mock, self.name = False, "gemini"
+                self.model = os.environ.get("BASELINE_MODEL") or os.environ.get("ENGINE_MODEL") or DEFAULT_MODELS["gemini"]["engine"]
+                self._llm = LLM("gemini", self.model)
+                return
+            super().__init__(mock=mock)
 
         def complete(self, prompt: str, usage, temperature: float = 0.7) -> str:
+            if self.name == "gemini":
+                text, call = self._llm.complete(
+                    _baseline_step(prompt), "", prompt, max_tokens=1024, temperature=temperature
+                )
+                usage.add(call.input_tokens + call.cached_input_tokens + call.output_tokens)
+                self.calls.append(call)
+                return text
             call = Call(step=_baseline_step(prompt), model=self.model)
             t0 = time.perf_counter()
             if self.mock:
