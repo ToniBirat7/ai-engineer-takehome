@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 
 from engine.leads import Lead, extract_lead
-from engine.pipeline import CONTACT_DOC
+from engine.pipeline import CONTACT_DOC, LOCATIONS_DOC
 from engine.templates import acknowledgement
 from engine.tenant import TWIN_DOCS, load_tenant
 from engine.text import to_ascii_digits
@@ -62,6 +62,7 @@ def _change_number(text: str, context: str) -> str | None:
 def build_cases(items: list[dict]) -> list[dict]:
     tenant = load_tenant()
     contact = {"source": CONTACT_DOC, "text": tenant.doc(CONTACT_DOC).text}
+    locations = {"source": LOCATIONS_DOC, "text": tenant.doc(LOCATIONS_DOC).text}
     cases = []
     for item in items:
         lang = _LANG[item["lang_mode"]]
@@ -79,7 +80,7 @@ def build_cases(items: list[dict]) -> list[dict]:
         else:
             found = extract_lead(item["message"], tenant.business_numbers, tenant.mobile_prefixes)
             reply = acknowledgement(lang, found, Lead().merge(found))
-            cases.append({"kind": "acknowledgement", "item": item, "reply": reply, "context": [contact], "expect_unsupported": False, "expect_type": "acknowledge"})
+            cases.append({"kind": "acknowledgement", "item": item, "reply": reply, "context": [locations], "expect_unsupported": False, "expect_type": "acknowledge"})
     return cases
 
 

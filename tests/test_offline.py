@@ -72,6 +72,7 @@ def test_template_does_not_echo_phone_and_rejects_complaints():
         res = engine.handle(by_id[cid]["message"], by_id[cid]["history"])
         assert res.route == "template"
         assert phone not in res.reply
+        assert res.context_doc_ids == ["02-locations.md"]  # where the branch names it asks about come from
     complaint = engine.handle("My name is Ram. You people are useless, fix it now.", [])
     assert complaint.route == "model"
 

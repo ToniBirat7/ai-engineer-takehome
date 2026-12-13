@@ -22,6 +22,7 @@ from .tenant import Doc, Tenant, canonical_doc
 from .text import reply_language
 
 CONTACT_DOC = "25-contact.md"
+LOCATIONS_DOC = "02-locations.md"  # the branch names an acknowledgement may ask about
 
 
 @dataclass
@@ -62,7 +63,8 @@ class Engine:
 
         gave_details = bool(found.name or found.phone or found.preferred_branch)
         if can_use_template(message, gave_details, mentions_topic(message)):
-            result = Result(acknowledgement(language, found, lead), lead.as_dict(), language, "template")
+            reply = acknowledgement(language, found, lead)
+            result = Result(reply, lead.as_dict(), language, "template", context_doc_ids=[LOCATIONS_DOC])
         else:
             t = time.perf_counter()
             query = message
