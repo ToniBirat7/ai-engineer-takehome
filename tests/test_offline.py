@@ -101,7 +101,7 @@ def test_compute_excludes_error_latency_and_counts_false_positives():
     ]
     metrics = compute(rows, items, None)
     assert metrics["errors"] == ["b"]
-    assert metrics["latency_s"] == {"mean": 1.2, "p95": 1.2}
+    assert metrics["latency_s"] == {"mean": 1.2, "median": 1.2, "p95": 1.2}
     assert metrics["leads"]["phone"]["false_positive"] == 1
 
 

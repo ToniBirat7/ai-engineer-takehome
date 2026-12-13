@@ -34,7 +34,7 @@ def comparison(metrics: dict) -> str:
     row("tokens per message", lambda x: f"{x['cost']['tokens_per_message']:.0f}")
     row("cost per message", lambda x: _usd(x["cost"]["cost_usd_per_message"]))
     row("cost, whole set", lambda x: _usd(x["cost"]["cost_usd_total"]))
-    row("latency mean / p95 (s)", lambda x: f"{x['latency_s']['mean']:.2f} / {x['latency_s']['p95']:.2f}")
+    row("latency median / mean / p95 (s)", lambda x: f"{x['latency_s']['median']:.2f} / {x['latency_s']['mean']:.2f} / {x['latency_s']['p95']:.2f}")
     for field in ("name", "phone", "preferred_branch"):
         row(f"lead {field}: precision / recall", lambda x, f=field: f"{_pct(x['leads'][f]['precision'])} / {_pct(x['leads'][f]['recall'])}")
         row(f"lead {field}: false positives", lambda x, f=field: str(x["leads"][f]["false_positive"]))

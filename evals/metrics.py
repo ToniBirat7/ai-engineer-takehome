@@ -119,7 +119,11 @@ def compute(rows: list[dict], items: dict, verdicts: dict | None) -> dict:
         "messages": n,
         "errors": sorted(row["id"] for row in rows if row.get("error")),
         "leads": lead_metrics(rows, items),
-        "latency_s": {"mean": round(sum(latencies) / len(latencies), 3), "p95": round(percentile(latencies, 0.95), 3)} if latencies else {"mean": 0.0, "p95": 0.0},
+        "latency_s": {
+            "mean": round(sum(latencies) / len(latencies), 3),
+            "median": round(percentile(latencies, 0.5), 3),
+            "p95": round(percentile(latencies, 0.95), 3),
+        } if latencies else {"mean": 0.0, "median": 0.0, "p95": 0.0},
         "cost": cost_metrics(rows),
     }
 
