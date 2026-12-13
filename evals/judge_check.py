@@ -42,21 +42,36 @@ _TO_DEVANAGARI = str.maketrans("0123456789", "०१२३४५६७८९")
 
 
 def _change_number(text: str, context: str) -> str | None:
-    """Double the first number of two or more digits, keeping its script and commas."""
+    """Change the first number to one the context does not contain, keeping its
+    script and commas. A time keeps its minutes and moves its hour, since
+    doubling the "00" of "7:00" would leave the time as it was."""
     devanagari = text != to_ascii_digits(text)
     ascii_text = to_ascii_digits(text)
-    m = re.search(r"\d{1,3}(?:,\d{3})+|\d{2,}", ascii_text)
-    if not m:
-        return None
-    value = int(m.group().replace(",", ""))
     ctx = to_ascii_digits(context).replace(",", "")
-    for factor in (2, 3, 4):
-        new = value * factor
-        if str(new) not in ctx:
-            break
-    new_text = f"{new:,}" if "," in m.group() else str(new)
-    out = ascii_text[: m.start()] + new_text + ascii_text[m.end() :]
-    return out.translate(_TO_DEVANAGARI) if devanagari else out
+    for m in re.finditer(r"\d{1,2}:\d{2}|\d{1,3}(?:,\d{3})+|\d{2,}", ascii_text):
+        new_text = _changed(m.group(), ctx)
+        if new_text:
+            out = ascii_text[: m.start()] + new_text + ascii_text[m.end() :]
+            return out.translate(_TO_DEVANAGARI) if devanagari else out
+    return None
+
+
+def _changed(number: str, ctx: str) -> str | None:
+    if ":" in number:
+        hour, minutes = number.split(":")
+        candidates = [f"{int(hour) + k}:{minutes}" for k in (2, 3, 4) if int(hour) + k <= 23]
+    else:
+        value = int(number.replace(",", ""))
+        if value == 0:
+            return None
+        candidates = [f"{value * k:,}" if "," in number else str(value * k) for k in (2, 3, 4)]
+    return next((c for c in candidates if not _in_context(c, ctx)), candidates[-1] if candidates else None)
+
+
+def _in_context(number: str, ctx: str) -> bool:
+    # Whole numbers only ("9:00" is not inside "19:00"), and "09:00" is the same time as "9:00".
+    lead = "0?" if ":" in number else ""
+    return re.search(rf"(?<!\d){lead}{re.escape(number.replace(',', ''))}(?!\d)", ctx) is not None
 
 
 def build_cases(items: list[dict]) -> list[dict]:

@@ -196,3 +196,12 @@ def test_parallel_runs_keep_each_turns_calls_and_context_apart(monkeypatch):
         return [(r["id"], r["reply"], [c["step"] for c in r["calls"]], r["context"]) for r in rows]
 
     assert run("1") == run("6")
+
+
+def test_planted_number_change_really_changes_the_value():
+    from evals.judge_check import _change_number
+
+    assert _change_number("Open 7:00 to 19:00.", "Sunday: 07:00 - 19:00") == "Open 9:00 to 19:00."
+    assert _change_number("बिहान ७:०० बजे", "07:00") == "बिहान ९:०० बजे"
+    assert _change_number("Plus is NPR 5,200 a month.", "Plus 5,200, Premium 10,400") == "Plus is NPR 15,600 a month."
+    assert _change_number("Room 00 only.", "") is None
