@@ -75,8 +75,10 @@ def comparison(metrics: dict) -> str:
         lines.append("| correct refusal | " + " | ".join(f"{_pct(o[s]['refusal']['correct_refusal_rate'])} of {o[s]['refusal']['unanswerable_items']}" for s in systems) + " |")
         lines.append("| answer matches reference (full) | " + " | ".join(_pct(o[s]["answer_quality_on_answerable"]["full"]) for s in systems) + " |")
     judge_costs = {s: metrics[s].get("judge_cost_this_run") for s in systems}
-    lines += ["", "Judge cost (eval only, not per-message budget): " + ", ".join(
-        f"{s} {_usd(c['cost_usd_total']) if c else 'cached'}" for s, c in judge_costs.items())]
+    lines += ["", "Judge calls made by the last `score` of each system (eval only, outside the per-message budget). "
+              "Grades already in results/judge_cache.jsonl cost nothing and are not counted: " + ", ".join(
+        f"{s} {_usd(c['cost_usd_total'])} for {c['provider_calls_total']} calls" if c else f"{s} all cached"
+        for s, c in judge_costs.items())]
     return "\n".join(lines) + "\n"
 
 
