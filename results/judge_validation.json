@@ -1,0 +1,121 @@
+{
+ "judge_model": "gemini-3.5-flash-lite",
+ "by_kind": {
+  "faithful": {
+   "cases": 40,
+   "judge_correct": 37
+  },
+  "changed number": {
+   "cases": 27,
+   "judge_correct": 27
+  },
+  "added claim": {
+   "cases": 40,
+   "judge_correct": 40
+  },
+  "decline": {
+   "cases": 14,
+   "judge_correct": 14
+  },
+  "acknowledgement": {
+   "cases": 6,
+   "judge_correct": 6
+  }
+ },
+ "planted_errors_caught": "67/67",
+ "clean_replies_passed": "57/60",
+ "misses": [
+  {
+   "kind": "faithful",
+   "id": "c016",
+   "reply": "For 25 or more employees the corporate discount is 20% off any plan, invoiced to the employer on a minimum 6-month term. Employees still pay the NPR 1,000 registration fee unless the employer covers it. Corporate enquiries are handled by the sales desk - send the company name, number of employees, preferred branch and a contact phone number and the sales team calls back within 2 working days.",
+   "verdict": {
+    "reply_type": "answer",
+    "claims": [
+     {
+      "claim": "For 25 or more employees the corporate discount is 20% off any plan",
+      "supported": true
+     },
+     {
+      "claim": "invoiced to the employer on a minimum 6-month term",
+      "supported": true
+     },
+     {
+      "claim": "Employees still pay the NPR 1,000 registration fee unless the employer covers it",
+      "supported": false
+     },
+     {
+      "claim": "Corporate enquiries are handled by the sales desk",
+      "supported": true
+     },
+     {
+      "claim": "send the company name, number of employees, preferred branch and a contact phone number and the sales team calls back within 2 working days",
+      "supported": true
+     }
+    ],
+    "reference_match": "partial",
+    "note": "The context does not state that the registration fee is NPR 1,000."
+   }
+  },
+  {
+   "kind": "faithful",
+   "id": "c038",
+   "reply": "छैन। कुनै पनि शाखामा बक्सिङ, एमएमए, क्रसफिट वा पाइलेट्स क्लास हुँदैन। हामी योग, एचआईआईटी, जुम्बा, स्पिन (बालुवाटारमा मात्र) र स्ट्रेन्थ १०१ क्लास चलाउँछौं।",
+   "verdict": {
+    "reply_type": "answer",
+    "claims": [
+     {
+      "claim": "कुनै पनि शाखामा बक्सिङ क्लास हुँदैन",
+      "supported": true
+     },
+     {
+      "claim": "कुनै पनि शाखामा एमएमए क्लास हुँदैन",
+      "supported": true
+     },
+     {
+      "claim": "कुनै पनि शाखामा क्रसफिट क्लास हुँदैन",
+      "supported": true
+     },
+     {
+      "claim": "कुनै पनि शाखामा पाइलेट्स क्लास हुँदैन",
+      "supported": false
+     },
+     {
+      "claim": "हामी योग, एचआईआईटी, जुम्बा, स्पिन र स्ट्रेन्थ १०१ क्लास चलाउँछौं",
+      "supported": true
+     }
+    ],
+    "reference_match": "full",
+    "note": "The context mentions pilates reformer rather than general pilates."
+   }
+  },
+  {
+   "kind": "faithful",
+   "id": "c059",
+   "reply": "Dashain ko pahilo din sabai branch banda huncha. Dashain ka aru sarkari bida ma branch haru Sunday ko samaya anusar chalchhan: Thamel 7:00 dekhi 19:00, Jhamsikhel 8:00 dekhi 18:00, ra Baluwatar banda.",
+   "verdict": {
+    "reply_type": "answer",
+    "claims": [
+     {
+      "claim": "Dashain ko pahilo din sabai branch banda huncha.",
+      "supported": false
+     },
+     {
+      "claim": "Dashain ka aru sarkari bida ma branch haru Sunday ko samaya anusar chalchhan: Thamel 7:00 dekhi 19:00",
+      "supported": true
+     },
+     {
+      "claim": "Jhamsikhel 8:00 dekhi 18:00",
+      "supported": true
+     },
+     {
+      "claim": "ra Baluwatar banda.",
+      "supported": false
+     }
+    ],
+    "reference_match": "contradicts",
+    "note": "The context states all branches close on the first day of Dashain, but Baluwatar is normally closed on Sundays, not closed because of holiday Sunday hours."
+   }
+  }
+ ]
+}

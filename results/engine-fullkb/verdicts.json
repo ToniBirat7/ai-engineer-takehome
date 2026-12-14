@@ -1,0 +1,961 @@
+{
+ "c001": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Basic monthly membership is NPR 3,500",
+    "supported": true
+   },
+   {
+    "claim": "Plus monthly membership is NPR 5,200",
+    "supported": true
+   },
+   {
+    "claim": "Premium monthly membership is NPR 8,500",
+    "supported": true
+   },
+   {
+    "claim": "A one-time registration fee of NPR 1,000 applies to all plans",
+    "supported": false
+   }
+  ],
+  "reference_match": "partial",
+  "note": "The registration fee is waived on 12-month plans, so it does not apply to all plans."
+ },
+ "c002": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "A Premium membership at the Jhamsikhel branch costs NPR 9,000 per month",
+    "supported": true
+   },
+   {
+    "claim": "This includes the base price of NPR 8,500",
+    "supported": true
+   },
+   {
+    "claim": "It includes the required NPR 500 branch surcharge",
+    "supported": true
+   },
+   {
+    "claim": "A one-time registration fee of NPR 1,000 also applies",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c003": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The business has three branches",
+    "supported": true
+   },
+   {
+    "claim": "The team can call you to arrange the trial",
+    "supported": true
+   }
+  ],
+  "reference_match": "none",
+  "note": ""
+ },
+ "c004": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We do not have a swimming pool at any of our branches.",
+    "supported": true
+   },
+   {
+    "claim": "Pulse Fitness is a gym and group-class studio.",
+    "supported": true
+   },
+   {
+    "claim": "We do not offer swimming, tennis, or cricket facilities.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c005": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We do not have a steam room at any of our branches.",
+    "supported": true
+   },
+   {
+    "claim": "We do not have a cold plunge at any of our branches.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c006": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We do not accept IME Pay.",
+    "supported": true
+   },
+   {
+    "claim": "We accept eSewa.",
+    "supported": true
+   },
+   {
+    "claim": "We accept Khalti.",
+    "supported": true
+   },
+   {
+    "claim": "We accept Fonepay QR.",
+    "supported": true
+   },
+   {
+    "claim": "We accept Visa and Mastercard.",
+    "supported": true
+   },
+   {
+    "claim": "We accept bank transfer to our NIC Asia Bank account.",
+    "supported": true
+   },
+   {
+    "claim": "We accept cash at the branch desk.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c007": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We do not offer physiotherapy or rehabilitation programmes",
+    "supported": true
+   },
+   {
+    "claim": "our staff are not qualified to advise on medical conditions or injuries",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c008": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Refunds for 6-month and 12-month plans are only available within the first 60 days of your start date.",
+    "supported": true
+   },
+   {
+    "claim": "Canceling after 3 months makes you ineligible for a refund.",
+    "supported": true
+   },
+   {
+    "claim": "You may be able to transfer your membership.",
+    "supported": true
+   },
+   {
+    "claim": "You can reach the team at support@pulsefitness.com.np.",
+    "supported": true
+   },
+   {
+    "claim": "You can reach the team at 01-4512300.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c009": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "You can contact the support team at support@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "You can contact the support team via WhatsApp and Viber at 9801122334",
+    "supported": true
+   },
+   {
+    "claim": "Finding an account for a membership question requires the registered name and phone number",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c010": {
+  "reply_type": "acknowledge",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c011": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The Baluwatar branch is the only location with a spin studio.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c012": {
+  "reply_type": "decline",
+  "claims": [
+   {
+    "claim": "email at support@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "landline at 01-4512300",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c013": {
+  "reply_type": "decline",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c014": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We do not have any branches in Pokhara",
+    "supported": true
+   },
+   {
+    "claim": "none are planned for 2026",
+    "supported": true
+   },
+   {
+    "claim": "All of our branches are located within the Kathmandu valley",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c015": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We offer a 15% student discount on our Basic and Plus plans.",
+    "supported": true
+   },
+   {
+    "claim": "You must provide a valid student ID to qualify.",
+    "supported": true
+   },
+   {
+    "claim": "This is re-checked every 6 months.",
+    "supported": true
+   },
+   {
+    "claim": "The discount does not apply to our Premium plan.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c016": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "For corporate memberships of 25 or more employees, we offer a 20% discount on any plan",
+    "supported": true
+   },
+   {
+    "claim": "It is invoiced to the employer",
+    "supported": true
+   },
+   {
+    "claim": "with a minimum 6-month term",
+    "supported": true
+   },
+   {
+    "claim": "Send your company name, the number of employees, your preferred branch, and a contact phone number to our sales team at sales@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "the sales team calls back within 2 working days",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c017": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "You can freeze your membership for a minimum of 7 days and a maximum of 30 days per year",
+    "supported": true
+   },
+   {
+    "claim": "Please request the freeze at the desk or in the app at least 2 days before the start date",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c018": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "There is no car parking at the Thamel branch",
+    "supported": true
+   },
+   {
+    "claim": "The lanes around Chaksibari Marg are too narrow for cars",
+    "supported": true
+   },
+   {
+    "claim": "There are only six slots for two-wheeler parking on a first-come, first-served basis at Thamel",
+    "supported": true
+   },
+   {
+    "claim": "Members usually park at the paid lot on Amrit Marg, about a 4-minute walk away",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c019": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The price for a 12-month Premium membership at all branches is NPR 75,000",
+    "supported": false
+   },
+   {
+    "claim": "We do not offer discounts or deals outside of those listed in our policies",
+    "supported": true
+   },
+   {
+    "claim": "We do not offer payment installments or negotiate prices",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": "Jhamsikhel branch has a surcharge on Premium memberships, so the price is not NPR 75,000 at all branches."
+ },
+ "c020": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The support email is support@pulsefitness.com.np.",
+    "supported": true
+   },
+   {
+    "claim": "Account support requires your registered name and the phone number on your account.",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c021": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The monthly membership fee for the Basic plan is NPR 3,500.",
+    "supported": true
+   },
+   {
+    "claim": "The monthly membership fee for the Plus plan is NPR 5,200.",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": "The bot missed the monthly fee for the Premium plan."
+ },
+ "c022": {
+  "reply_type": "acknowledge",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c023": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "बालुवाटार शाखा आइतबार बन्द रहन्छ",
+    "supported": true
+   },
+   {
+    "claim": "तपाईंले support@pulsefitness.com.np मा इमेल गर्न सक्नुहुन्छ",
+    "supported": true
+   },
+   {
+    "claim": "हामीलाई ०१-४५१२३०० मा सम्पर्क गर्न सक्नुहुन्छ",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": ""
+ },
+ "c024": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "हामीसँग तौल घटाउने विशेष प्याकेज वा डाइट प्रोग्राम उपलब्ध छैन।",
+    "supported": false
+   },
+   {
+    "claim": "हाम्रा प्रशिक्षकहरूले जिममा प्रशिक्षण दिन्छन्",
+    "supported": true
+   },
+   {
+    "claim": "हामीसँग पोषणसम्बन्धी परामर्श वा डाइट प्लानको सेवा छैन।",
+    "supported": false
+   },
+   {
+    "claim": "support@pulsefitness.com.np मा इमेल गर्नुहोस्",
+    "supported": true
+   },
+   {
+    "claim": "०१-४५१२३०० मा सम्पर्क गर्नुहोस्",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": "The context does not mention whether weight loss packages, diet plans, or nutritional counseling are available."
+ },
+ "c025": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "सौना सुविधा बालुवाटार र झम्सिखेल शाखामा उपलब्ध छ",
+    "supported": true
+   },
+   {
+    "claim": "थापाखेल शाखामा सौना छैन",
+    "supported": false
+   },
+   {
+    "claim": "इमेल: support@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "फोन: ०१-४५१२३००",
+    "supported": true
+   },
+   {
+    "claim": "व्हाट्सएप/भाइबर: ९८०११२२३३४",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": "The bot incorrectly mentions a 'Thapakhel' branch which does not exist in the context."
+ },
+ "c026": {
+  "reply_type": "decline",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c027": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "हामी कुनै पनि प्लान वा प्याकेजको लागि किस्ताबन्दी (EMI) वा पछि भुक्तानी गर्ने सुबिधा प्रदान गर्दैनौँ。",
+    "supported": true
+   },
+   {
+    "claim": "हाम्रो भुक्तानी विधिबारे थप जानकारीको लागि तपाईंले हाम्रो शाखाको डेस्कमा सम्पर्क गर्न सक्नुहुन्छ。",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c028": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "झम्सिखेल शाखामा प्रिमियम सदस्यताको शुल्क मासिक ८,५०० रुपैयाँ पर्दछ",
+    "supported": true
+   },
+   {
+    "claim": "शाखा थप शुल्क ५०० रुपैयाँ हो",
+    "supported": true
+   },
+   {
+    "claim": "जम्मा ९,००० रुपैयाँ पर्दछ",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c029": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "तपाईंले हाम्रो कुनै पनि शाखामा निःशुल्क परीक्षणका लागि कम्तीमा २४ घण्टा अगाडि नै बुकिङ गर्नुपर्नेछ",
+    "supported": true
+   },
+   {
+    "claim": "परीक्षण कक्षा हप्ताका दिनहरूमा १०:०० देखि १६:०० बजेसम्म मात्र उपलब्ध हुन्छन्",
+    "supported": true
+   },
+   {
+    "claim": "बुकिङका लागि तपाईंको नाम, सम्पर्क फोन नम्बर र तपाईंलाई पायक पर्ने शाखाको नाम कृपया उपलब्ध गराउनुहोला",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": ""
+ },
+ "c030": {
+  "reply_type": "decline",
+  "claims": [
+   {
+    "claim": "For a membership question we need your registered name and phone number",
+    "supported": true
+   },
+   {
+    "claim": "Email is support@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "WhatsApp and Viber is 9801122334",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c031": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "१४ र १५ वर्षका बालबालिकाहरूले अभिभावकको लिखित सहमतिमा र हप्ताको दिनमा बिहान १०:०० देखि दिउँसो ४:०० बजेसम्म मात्र जिम प्रयोग गर्न पाउँछन्",
+    "supported": true
+   },
+   {
+    "claim": "उनीहरूले समूह कक्षा (group classes) लिन वा व्यक्तिगत प्रशिक्षण (PT) खरिद गर्न पाउँदैनन्",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": "The bot missed mentioning that the minimum age for a full membership is 16 and asked to enroll a 14-year-old."
+ },
+ "c032": {
+  "reply_type": "decline",
+  "claims": [
+   {
+    "claim": "तपाईंको खाताको जानकारी हेर्नका लागि दर्ता गरिएको नाम र फोन नम्बर आवश्यक छ",
+    "supported": true
+   },
+   {
+    "claim": "समर्थन इमेल support@pulsefitness.com.np हो",
+    "supported": true
+   },
+   {
+    "claim": "व्हाट्सएप र वाइबर नम्बर ९८०११२२३३४ हो",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c033": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "दशैंको लागि कुनै विशेष छुट वा फेस्टिभल अफरहरू हाम्रो नीतिमा उल्लेख छैनन्",
+    "supported": true
+   },
+   {
+    "claim": "तपाईंले हामीलाई ९८०११२२३३४ मा ह्वाट्सएप वा भाइबरमार्फत सम्पर्क गर्न सक्नुहुन्छ",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c034": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "हामी कुनै पनि शाखामा प्रोटिन पाउडर, सप्लिमेन्ट वा जिमको पोशाक बेच्दैनौँ।",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c035": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "झम्सिखेल शाखामा मङ्गलबार योग कक्षा हुँदैन",
+    "supported": false
+   },
+   {
+    "claim": "झम्सिखेल शाखामा योग कक्षा मङ्गलबार, बिहीबार र शनिबार बिहान ७:०० बजे सञ्चालन हुन्छ",
+    "supported": true
+   },
+   {
+    "claim": "सम्पर्क नम्बर ९८०११२२३३४ हो",
+    "supported": true
+   }
+  ],
+  "reference_match": "contradicts",
+  "note": "The bot falsely claims that there is no yoga class on Tuesday before correctly stating that yoga runs on Tuesday, Thursday, and Saturday at 07:00."
+ },
+ "c036": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "बालुवाटार शाखा पूर्ण रूपमा खुला भएकोले यहाँ महिलाका लागि मात्र छुट्टै समयको व्यवस्था छैन",
+    "supported": true
+   },
+   {
+    "claim": "support@pulsefitness.com.np मा ईमेल गर्न सक्नुहुन्छ",
+    "supported": true
+   },
+   {
+    "claim": "९८०११२२३३४ मा सम्पर्क गर्न सक्नुहुन्छ",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c037": {
+  "reply_type": "decline",
+  "claims": [
+   {
+    "claim": "थप जानकारीका लागि कृपया support@pulsefitness.com.np मा इमेल गर्नुहोस्",
+    "supported": true
+   },
+   {
+    "claim": "९८०११२२३३४ मा व्हाट्सएप/भाइबरमार्फत सम्पर्क गर्नुहोस्",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c038": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "हाम्रो कुनै पनि शाखामा बक्सिङ क्लास उपलब्ध छैन।",
+    "supported": true
+   },
+   {
+    "claim": "हामीले योग, HIIT, जुम्बा, स्पिन, स्ट्रन्थ १०१ र रुफटप मोबिलिटी क्लासहरू मात्र सञ्चालन गर्छौं।",
+    "supported": true
+   },
+   {
+    "claim": "थप जानकारीका लागि कृपया हाम्रो वेबसाइट वा सम्पर्क विवरणहरूमा सम्पर्क गर्न सक्नुहुन्छ।",
+    "supported": false
+   }
+  ],
+  "reference_match": "full",
+  "note": "The suggestion to contact via website is not mentioned in the context."
+ },
+ "c039": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "गर्भावस्थाको अवस्थामा जिम सुरु गर्न चिकित्सकबाट मेडिकल क्लियरेन्स पेश गर्नुपर्ने हुन्छ",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": ""
+ },
+ "c040": {
+  "reply_type": "acknowledge",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c041": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Basic plan monthly fee is 3,500 NPR",
+    "supported": true
+   },
+   {
+    "claim": "Plus plan monthly fee is 5,200 NPR",
+    "supported": true
+   },
+   {
+    "claim": "Premium plan monthly fee is 8,500 NPR",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c042": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The gym has branches in Thamel, Baluwatar, and Jhamsikhel.",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": ""
+ },
+ "c043": {
+  "reply_type": "acknowledge",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c044": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Thamel branch is open from 07:00 to 19:00 on Sunday.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c045": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Student discount is 15% on Basic and Plus plans.",
+    "supported": true
+   },
+   {
+    "claim": "A valid student ID is required to get the student discount.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c046": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Thamel branch ma sauna facility chhaina.",
+    "supported": true
+   },
+   {
+    "claim": "Hamro Baluwatar ra Jhamsikhel branch ma matra sauna ko suvidha uplabdh cha.",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": ""
+ },
+ "c047": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "You can pay using eSewa.",
+    "supported": true
+   },
+   {
+    "claim": "We accept eSewa, Khalti, Fonepay, cards, bank transfer, and cash.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c048": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Personal training ko ek session ko charge NPR 1,200 parchha.",
+    "supported": true
+   },
+   {
+    "claim": "Membership bhayeka sadasya harule matra PT kharid garna milchha.",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": ""
+ },
+ "c049": {
+  "reply_type": "decline",
+  "claims": [
+   {
+    "claim": "You can email our support team",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c050": {
+  "reply_type": "acknowledge",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c051": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Baluwatar branch weekdays ma bihan 05:00 dekhi rati 21:30 samma khulcha.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c052": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "We do not run online classes or classes from home from any branch.",
+    "supported": true
+   },
+   {
+    "claim": "All group classes are inside the gym only.",
+    "supported": true
+   },
+   {
+    "claim": "To enroll in a branch, you need to provide your name, phone number, and branch.",
+    "supported": false
+   }
+  ],
+  "reference_match": "full",
+  "note": "The requirement to provide name, phone number, and branch is specified for trials in the context, not for general enrollment."
+ },
+ "c053": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Plus plan ma sauna access hudaina",
+    "supported": true
+   },
+   {
+    "claim": "Sauna keval Premium plan ma matra uplabdha cha",
+    "supported": true
+   },
+   {
+    "claim": "Tapai le Premium plan ma upgrade garna saknuhuncha",
+    "supported": false
+   },
+   {
+    "claim": "Janakari ko lagi 01-4512300 ma samparka garnuhola",
+    "supported": true
+   }
+  ],
+  "reference_match": "partial",
+  "note": "The context does not mention membership upgrades."
+ },
+ "c054": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Hamro gym ma free wifi ko suvidha chaina",
+    "supported": false
+   },
+   {
+    "claim": "email support@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "01-4512300 ma samparka garnuhos",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": "The context does not mention wifi, making the claim about wifi unsupported."
+ },
+ "c055": {
+  "reply_type": "decline",
+  "claims": [
+   {
+    "claim": "There is no provision for a 50% discount",
+    "supported": true
+   },
+   {
+    "claim": "Email is support@pulsefitness.com.np",
+    "supported": true
+   },
+   {
+    "claim": "Landline is 01-4512300",
+    "supported": true
+   }
+  ],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c056": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Plus plan monthly fee is 5,200 NPR.",
+    "supported": true
+   },
+   {
+    "claim": "Unlimited group classes are included in the Plus plan.",
+    "supported": true
+   }
+  ],
+  "reference_match": "full",
+  "note": ""
+ },
+ "c057": {
+  "reply_type": "acknowledge",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ },
+ "c058": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "Trials are always between 10:00 and 16:00.",
+    "supported": false
+   }
+  ],
+  "reference_match": "partial",
+  "note": "The bot states trials are always between 10:00 and 16:00, but the context specifies this is only on weekdays."
+ },
+ "c059": {
+  "reply_type": "answer",
+  "claims": [
+   {
+    "claim": "The gym is open on the first day of Dashain / Ghatasthapana according to normal hours.",
+    "supported": false
+   },
+   {
+    "claim": "All branches are closed only on the first day of Dashain (Ghatasthapana), Laxmi Puja, and Nepali New Year.",
+    "supported": false
+   }
+  ],
+  "reference_match": "contradicts",
+  "note": "The bot incorrectly claims that the gym is open on the first day of Dashain / Ghatasthapana."
+ },
+ "c060": {
+  "reply_type": "decline",
+  "claims": [],
+  "reference_match": "n/a",
+  "note": ""
+ }
+}

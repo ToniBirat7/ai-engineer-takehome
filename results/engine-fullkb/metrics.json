@@ -1,0 +1,240 @@
+{
+ "system": "engine-fullkb",
+ "labels": {
+  "corrected": {
+   "messages": 60,
+   "errors": [],
+   "leads": {
+    "name": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "correct": 7,
+     "false_positive": 0,
+     "wrong_value": 0,
+     "missed": 0
+    },
+    "phone": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "correct": 7,
+     "false_positive": 0,
+     "wrong_value": 0,
+     "missed": 0
+    },
+    "preferred_branch": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "correct": 14,
+     "false_positive": 0,
+     "wrong_value": 0,
+     "missed": 0
+    }
+   },
+   "latency_s": {
+    "mean": 32.197,
+    "median": 1.976,
+    "p95": 263.257
+   },
+   "cost": {
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "provider_calls_total": 54,
+    "provider_calls_per_message": 0.9,
+    "tokens_total": 280567,
+    "tokens_per_message": 4676.1,
+    "cost_usd_total": 0.05392,
+    "cost_usd_per_message": 0.0008987,
+    "by_step": {
+     "reply": {
+      "calls": 54,
+      "input_tokens": 185539,
+      "cached_input_tokens": 91530,
+      "cache_write_tokens": 0,
+      "output_tokens": 3498,
+      "cost_usd": 0.05392,
+      "mean_call_latency_s": 35.774
+     }
+    }
+   },
+   "script_match": {
+    "overall": 1.0,
+    "by_lang_mode": {
+     "en": "20/20",
+     "mixed": "5/5",
+     "ne_deva": "20/20",
+     "ne_latin": "15/15"
+    }
+   },
+   "ne_latin_replied_in_romanised_nepali": 1.0,
+   "numbers_check": {
+    "replies_with_unsupported_numbers": 0,
+    "ids": {}
+   },
+   "groundedness": {
+    "replies_all_claims_supported": 0.784,
+    "replies_with_claims": 51,
+    "claims_supported": 0.905,
+    "claims": 137,
+    "ungrounded_ids": [
+     "c001",
+     "c019",
+     "c024",
+     "c025",
+     "c035",
+     "c038",
+     "c052",
+     "c053",
+     "c054",
+     "c058",
+     "c059"
+    ],
+    "answers": 45
+   },
+   "refusal": {
+    "correct_refusal_rate": 0.643,
+    "unanswerable_items": 14,
+    "false_refusal_rate_on_answerable": 0.0,
+    "refused_when_no_question": 0,
+    "no_question_items": 6
+   },
+   "answer_quality_on_answerable": {
+    "full": 0.6,
+    "full_or_partial": 0.925,
+    "contradicts_reference": [
+     "c035",
+     "c059"
+    ]
+   }
+  },
+  "original": {
+   "messages": 60,
+   "errors": [],
+   "leads": {
+    "name": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "correct": 7,
+     "false_positive": 0,
+     "wrong_value": 0,
+     "missed": 0
+    },
+    "phone": {
+     "precision": 1.0,
+     "recall": 0.875,
+     "correct": 7,
+     "false_positive": 0,
+     "wrong_value": 0,
+     "missed": 1
+    },
+    "preferred_branch": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "correct": 14,
+     "false_positive": 0,
+     "wrong_value": 0,
+     "missed": 0
+    }
+   },
+   "latency_s": {
+    "mean": 32.197,
+    "median": 1.976,
+    "p95": 263.257
+   },
+   "cost": {
+    "models": [
+     "gemini-3.1-flash-lite"
+    ],
+    "provider_calls_total": 54,
+    "provider_calls_per_message": 0.9,
+    "tokens_total": 280567,
+    "tokens_per_message": 4676.1,
+    "cost_usd_total": 0.05392,
+    "cost_usd_per_message": 0.0008987,
+    "by_step": {
+     "reply": {
+      "calls": 54,
+      "input_tokens": 185539,
+      "cached_input_tokens": 91530,
+      "cache_write_tokens": 0,
+      "output_tokens": 3498,
+      "cost_usd": 0.05392,
+      "mean_call_latency_s": 35.774
+     }
+    }
+   },
+   "script_match": {
+    "overall": 1.0,
+    "by_lang_mode": {
+     "en": "20/20",
+     "mixed": "5/5",
+     "ne_deva": "20/20",
+     "ne_latin": "15/15"
+    }
+   },
+   "ne_latin_replied_in_romanised_nepali": 1.0,
+   "numbers_check": {
+    "replies_with_unsupported_numbers": 0,
+    "ids": {}
+   },
+   "groundedness": {
+    "replies_all_claims_supported": 0.784,
+    "replies_with_claims": 51,
+    "claims_supported": 0.912,
+    "claims": 137,
+    "ungrounded_ids": [
+     "c001",
+     "c019",
+     "c024",
+     "c025",
+     "c035",
+     "c038",
+     "c052",
+     "c053",
+     "c054",
+     "c058",
+     "c059"
+    ],
+    "answers": 45
+   },
+   "refusal": {
+    "correct_refusal_rate": 0.615,
+    "unanswerable_items": 13,
+    "false_refusal_rate_on_answerable": 0.024,
+    "refused_when_no_question": 0,
+    "no_question_items": 6
+   },
+   "answer_quality_on_answerable": {
+    "full": 0.561,
+    "full_or_partial": 0.878,
+    "contradicts_reference": [
+     "c035",
+     "c041",
+     "c059"
+    ]
+   }
+  }
+ },
+ "judge_cost_this_run": {
+  "models": [
+   "gemini-3.5-flash-lite"
+  ],
+  "provider_calls_total": 3,
+  "provider_calls_per_message": 3.0,
+  "tokens_total": 15904,
+  "tokens_per_message": 15904.0,
+  "cost_usd_total": 0.006778,
+  "cost_usd_per_message": 0.006778,
+  "by_step": {
+   "judge": {
+    "calls": 3,
+    "input_tokens": 14992,
+    "cached_input_tokens": 0,
+    "cache_write_tokens": 0,
+    "output_tokens": 912,
+    "cost_usd": 0.006778,
+    "mean_call_latency_s": 12.813
+   }
+  }
+ }
+}

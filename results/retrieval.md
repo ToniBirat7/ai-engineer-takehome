@@ -1,7 +1,7 @@
 # Retrieval recall
 
 Hit at k: a cited document (or its other-language twin) is in the top k. No model calls.
-Index build: 5.6 ms for 25 documents, in process. Rebuilt whenever kb/ changes.
+Index build: 5.3 ms for 25 documents, in process. Rebuilt whenever kb/ changes.
 
 ## eval set (answerable, cites a document), 40 questions
 
