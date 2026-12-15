@@ -26,7 +26,7 @@ Judging sits outside the budget: about $0.003 a grade, 300 per run.
 **Lead capture.**
 The baseline asks the model at temperature 0.7 and stores what comes back, including the order id in c009.
 Rules read digits, Devanagari digits and number words split by spaces, dashes and emoji, keep a number only if it passes the tenant's rule, and skip the business's own numbers, order ids, and bot turns.
-Result: 100% precision and recall on all three fields, plus 40 cases in `tests/test_leads.py` written outside the eval set.
+Result: 100% precision and recall on all three fields, plus 42 cases in `tests/test_leads.py` written outside the eval set.
 
 **Language and script.**
 Letter counts plus romanised-Nepali function words reproduce all 60 `lang_mode` labels. The baseline's language call answers all 15 romanised questions in Devanagari.
