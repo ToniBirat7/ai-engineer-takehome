@@ -43,7 +43,7 @@ class Engine:
         self.tenant, self.llm, self.k, self.full_kb = tenant, llm, k, full_kb
         self.retriever = Retriever(tenant.docs)
         canonical = tuple(d for d in tenant.docs if canonical_doc(d.doc_id) == d.doc_id)
-        in_system = (LOCATIONS_DOC, CONTACT_DOC)  # always in the cached system prompt
+        in_system = (LOCATIONS_DOC, CONTACT_DOC)  # always in the system prompt every call shares
         self.kb_docs = tuple(d for d in canonical if d.doc_id not in in_system)
         self.system = system_prompt(tenant.name, tenant.doc(LOCATIONS_DOC), tenant.doc(CONTACT_DOC), self.kb_docs if full_kb else None)
 

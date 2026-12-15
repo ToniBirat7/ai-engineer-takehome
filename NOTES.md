@@ -1,7 +1,7 @@
 # Notes
 
 `python -m evals all` runs everything (`--mock` runs it offline with no key).
-The committed run used Gemini: both systems on `gemini-3.1-flash-lite`, so the comparison is design against design, and `gemini-3.5-flash-lite` with thinking as judge.
+The committed run put both systems on `gemini-3.1-flash-lite`, so the comparison is design against design, and `gemini-3.5-flash-lite` with thinking as judge.
 `results/comparison.md` has both label sets and cost per step.
 
 ## Results (corrected labels)
@@ -19,7 +19,7 @@ The committed run used Gemini: both systems on `gemini-3.1-flash-lite`, so the c
 | latency median / p95 | 11.8 s / 223 s | 1.4 s / 215 s | 2.0 s / 263 s |
 
 The free tier answered some calls only after retries, so p95 measures Google's queue that night. The median is the typical turn.
-Judging is outside the per-message budget: about $0.003 per grade, 300 grades per eval run.
+Judging sits outside the budget: about $0.003 a grade, 300 per run.
 
 ## What I did not use a model for, and the numbers behind it
 
@@ -42,8 +42,9 @@ The 6 that only give details or say thanks get a fixed reply that confirms recei
 ## Decisions
 
 - **Whole documents, not chunks.** The documents are short, and the baseline's chunks split the price table from the Jhamsikhel surcharge.
-- **Locations and contact always in the prompt**, so a refusal routes the customer somewhere grounded.
+- **Locations and contact always in the prompt**, so a refusal points somewhere grounded.
 - **Top 3 documents, not the whole base.** The whole base fits in one prompt, so `engine-fullkb` runs that design: it grounds fewer replies, refuses less, invents a "Thapakhel" branch (c025), and costs more even with half its input cached.
+- **No prompt caching, measured.** The shared prompt is 892 tokens: eight back-to-back calls on one key got no cache hits, nor at 1,118 or 2,180 tokens. Explicit caches return 404.
 
 ## Measurement
 
@@ -54,7 +55,7 @@ The 6 that only give details or say thanks get a fixed reply that confirms recei
 **One prompt revision, made on this set.**
 The first run had 85% grounded replies, 79% correct and 2.5% false refusals.
 Its 8 ungrounded replies led to one revision: branch names moved into the graded context, account questions get the plain decline, "we do not have X" needs a document saying so, and no promises to book or call.
-With no held-out set, part of the gain may be fitted to these 60 messages.
+With no held-out set, part of the gain may be fitted to this set.
 
 ## Flaws in the labelled data
 
@@ -63,7 +64,7 @@ With no held-out set, part of the gain may be fitted to these 60 messages.
 - **c041**: Plus at NPR 4,500, where both price documents say 5,200. A number check that allows sums misses it: 4,500 is Basic plus the registration fee.
 - **c030**: answerable with no document, answering "42 days left" for a membership number, which a bot could only invent.
 - **c009**: an order id (7781920334) is labelled as the phone. It fails the business's own rule.
-- **c059**: the reference says the gym closes for all five days of Dashain. The hours document says the first day only.
+- **c059**: the reference closes the gym for all five days of Dashain, the hours document for the first day only.
 
 The judge check found two smaller ones: c016's reference uses a fee from an uncited document, and c038's says "no pilates" where the document rules out only pilates reformer.
 
@@ -81,6 +82,6 @@ The judge check found two smaller ones: c016's reference uses a fee from an unci
 
 ## With another week
 
-- A held-out set from real traffic, to measure prompt changes on messages they were not written against.
-- A model-free guard: if the number check flags a reply, or it names a channel not in the contact document, decline.
+- A held-out set from real traffic, to test prompt changes on unseen messages.
+- A model-free guard: decline when the number check flags a reply or it names a channel the contact document lacks.
 - Mine the concept list from each tenant's query logs instead of writing it by hand.

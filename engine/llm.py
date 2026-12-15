@@ -199,7 +199,8 @@ class LLM:
         resp = self._client.messages.create(
             model=self.model,
             max_tokens=max_tokens,
-            # The system prompt is identical on every message, so it is cached.
+            # The system prompt is identical on every message, so it is marked for
+            # caching, which applies once it passes the model's minimum length.
             system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
             messages=[{"role": "user", "content": user}],
             **kwargs,
